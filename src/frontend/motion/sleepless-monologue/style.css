@@ -1,0 +1,99 @@
+/* 不眠独白 · 单行平行左对齐 · 逐字模糊 · 极简 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  background: transparent;
+  overflow: hidden;
+  cursor: default;
+  user-select: none;
+}
+#stage {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  /* 固定使用 112-上首壹方体，不跟随控制台字体设置 */
+  --font: "112-上首壹方体", "112-SS Yi Fang Ti", "SimHei", "黑体", sans-serif;
+  --cur-size: 55px;
+  --cur-color: #ffffff;
+  --other-size: 40px;
+  --other-color: #9d9b9b;
+  --line-gap: 40px;
+  --speed: 1.5s;
+  --tri-size: 35px;
+  --pad-top: 20px;
+  --pad-bottom: 20px;
+  text-align: left;
+}
+.list {
+  position: absolute;
+  left: 0; right: 0; top: var(--pad-top);
+  padding: 0 40px;
+  transition: transform var(--speed) cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+/* 隐藏测量盒：按目标字号量最终行位（同 .list 的边距与内边距），不参与绘制 */
+.measure-box {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  padding: 0 40px;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+.measure-box .line { transition: none !important; }
+.line {
+  margin: calc(var(--line-gap) * 0.5) 0;
+  line-height: 1.25;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: font-size var(--speed) cubic-bezier(.22,.61,.36,1),
+              transform var(--speed) cubic-bezier(.22,.61,.36,1),
+              opacity var(--speed) ease,
+              color 0s;
+}
+/* 逐字模糊：行框裁剪外扩，让模糊在行框外自然淡出 */
+#stage.reveal-on .line { overflow: clip; overflow-clip-margin: 0.4em; }
+.line .row { display: inline-flex; align-items: center; justify-content: flex-start; }
+/* 逐字 span */
+#stage.reveal-on .line.current .text .w {
+  display: inline-block;
+  white-space: pre;
+  transition: opacity .4s ease, filter .4s ease,
+              transform .4s cubic-bezier(.22,1,.36,1);
+}
+/* 三角箭头 */
+.line .tri {
+  display: none;
+  color: var(--cur-color);
+  font-size: var(--tri-size);
+  line-height: 1;
+  margin-right: 0.35em;
+  flex-shrink: 0;
+}
+.line.current .tri { display: inline-block; }
+.text { display: inline-block; position: relative; }
+/* 当前行 */
+.line.current {
+  font-family: var(--font);
+  font-size: var(--cur-size);
+  color: var(--cur-color);
+  text-shadow: 0 2px 6px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.45);
+}
+/* 其他行（已播 + 预备） */
+.line.other {
+  font-family: var(--font);
+  font-size: var(--other-size);
+  color: var(--other-color);
+  text-shadow: 0 2px 6px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.45);
+}
+.line.off {
+  opacity: 0;
+  visibility: hidden;
+  transition: font-size var(--speed) cubic-bezier(.22,.61,.36,1),
+              transform var(--speed) cubic-bezier(.22,.61,.36,1),
+              opacity calc(var(--speed) * 0.18) ease,
+              color 0s,
+              visibility 0s linear var(--speed);
+}
+#stage.no-anim .list,
+#stage.no-anim .line { transition: none !important; }

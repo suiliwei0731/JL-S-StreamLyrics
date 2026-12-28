@@ -1,4 +1,4 @@
-/* 「华章」场景布局：由 motion-lab 摆位台导出的 layout.json 落地而来。
+/* 「华章锦绣」场景布局：由 motion-lab 摆位台导出的 layout.json 落地而来。
    素材统一放本目录 assets/ 下，src 已改成相对路径，页面自包含。 */
 window.CB_LAYOUT = {
  "canvas": {

@@ -1,4 +1,4 @@
-/* 「华章」场景渲染：按 layout.js 的图层顺序搭出 DOM 场景（图片层 / 粒子层），再压一层歌词。
+/* 「华章锦绣」场景渲染：按 layout.js 的图层顺序搭出 DOM 场景（图片层 / 粒子层），再压一层歌词。
    与沙盒摆位台「动效验收」窗口同一套渲染（layer-motion / particle-layer / lyric-layer），
    区别只在这里直接读内嵌的 window.CB_LAYOUT，且不铺黑底 —— 动效窗口必须是真透明。
    场景只搭一次，由 skin.js 的 mount 调用本函数（只移动执行时机，内部顺序不变）；

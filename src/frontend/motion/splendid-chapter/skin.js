@@ -1,4 +1,4 @@
-/* 华章 · SDK 生命周期适配（只做接入，不改视觉与动画实现）
+/* 华章锦绣 · SDK 生命周期适配（只做接入，不改视觉与动画实现）
    - scene.js 的场景构建整体搬进 mount(ctx.clock)，只移动执行时机，内部顺序不变
    - render(frame) 只消费 SDK 数据：字体沿用 fx.setFont，歌词交给 fx.setLine
    - dispose() 只清理本皮肤资源 */

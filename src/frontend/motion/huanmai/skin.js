@@ -1,4 +1,4 @@
-/* 幻脉 · SDK 生命周期适配（不拆句、不建第二套时钟）
+/* 幻脉霓虹 · SDK 生命周期适配（不拆句、不建第二套时钟）
  * - 引擎在 mount(ctx) 内创建，时间源统一读 ctx.clock.position()
  * - render(frame) 消费 SDK 已拆好的 frame.lines / frame.fontFamily；ctx.status().lines 只作为整词 / 原句边界提示
  * - 整曲时间轴由引擎按真实时间戳重建；引擎自己的 rAF 读同一时钟绘制，任意 seek 一帧到位

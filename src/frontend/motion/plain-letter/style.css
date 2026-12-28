@@ -1,0 +1,55 @@
+/* 素色信笺 · 双行信笺 · 居中错位 · 逐字模糊 · 滚动关 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  background: transparent;
+  overflow: hidden;
+  cursor: default;
+  user-select: none;
+}
+#stage {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--line-gap);
+  /* 固定使用 默陌专辑手写体，不跟随控制台字体设置 */
+  --font: "默陌专辑手写体", "SimHei", "黑体", sans-serif;
+  --cur-size: 50px;
+  --cur-color: #ffffff;
+  --line-gap: 26px;
+  --offset: 115px;
+  --slant: -2deg;
+  font-family: var(--font);
+  text-align: center;
+}
+.line {
+  width: 100%;
+  font-size: var(--cur-size);
+  color: var(--cur-color);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 6px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.45);
+  white-space: nowrap;
+  text-align: center;
+  transition: none;
+}
+.line .row { display: inline-flex; align-items: center; justify-content: center; }
+/* 双行错位：上句向左、下句向右，围绕中线交错；整体右侧向上斜切 */
+.line.up .row { transform: translateX(calc(-1 * var(--offset))) skewY(var(--slant)); }
+.line.down .row { transform: translateX(var(--offset)) skewY(var(--slant)); }
+.text { display: inline-block; }
+/* 逐字模糊：未唱字放大、模糊、半透明，唱到后对焦 */
+#stage.reveal-on .line.current .text .w {
+  display: inline-block;
+  white-space: pre;
+  transition: opacity .4s ease, filter .4s ease,
+              transform .4s cubic-bezier(.22,1,.36,1);
+}
+/* 组内下一句在逐字模糊模式下先隐藏，轮到时直接成为当前句；
+   空槽只隐藏不塌陷，保证上下两槽的垂直位置始终稳定 */
+.line.off { opacity: 0; visibility: hidden; }
+.line.empty { opacity: 0; visibility: hidden; }

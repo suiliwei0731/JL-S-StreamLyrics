@@ -353,13 +353,14 @@
                 </button>
                 <div class="picker-menu" role="listbox" aria-label="风格">
                   <button class="picker-opt" type="button" role="option" data-value="all" aria-selected="true">全部</button>
-                  <button class="picker-opt" type="button" role="option" data-value="红歌" aria-selected="false">红歌</button>
+                  <button class="picker-opt" type="button" role="option" data-value="国风" aria-selected="false">国风</button>
                   <button class="picker-opt" type="button" role="option" data-value="简约" aria-selected="false">简约</button>
-                  <button class="picker-opt" type="button" role="option" data-value="朴素" aria-selected="false">朴素</button>
                   <button class="picker-opt" type="button" role="option" data-value="复古" aria-selected="false">复古</button>
+                  <button class="picker-opt" type="button" role="option" data-value="节日" aria-selected="false">节日</button>
                 </div>
               </div>
             </div>
+            <button class="fx-filter-reset" type="button" id="fxResetFilters" aria-label="重置筛选">重置</button>
           </div>
           <div class="fx-list" id="fxList" role="group" aria-label="动效选择">
             <!-- 皮肤卡片由 console.js 依据 get_state().motion_effects 生成；
@@ -369,6 +370,7 @@
               <span class="fx-name">更多动效敬请期待……</span>
             </div>
           </div>
+          <div class="fx-pager" id="fxPager" role="navigation" aria-label="动效分页" hidden></div>
         </div>
       </section>
 

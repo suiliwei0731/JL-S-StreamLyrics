@@ -195,6 +195,8 @@
   .content::-webkit-scrollbar { width: 8px; }
   .content::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .14); border-radius: 4px; }
   .content::-webkit-scrollbar-track { background: transparent; }
+  /* 动效模式：3×3 卡片 + 分页条固定占满单页，主区不出现纵向滚动条 */
+  .content:has(.page[data-page="layout"].on #motionGroup:not([hidden])) { overflow: hidden; padding-bottom: 10px; }
 
   .page { display: none; max-width: 860px; }
   .page.on { display: block; }
@@ -522,7 +524,7 @@
   .seg button:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
 
   /* ── 动效卡片（黑底效果截图 + 底部名称，点选即应用） ── */
-  .fx-group { padding: 4px 0 20px; }
+  .fx-group { padding: 4px 0 10px; }
   /* 筛选项可换行、滚动时吸顶冻结；无底版、无黑色遮罩 */
   .fx-filters {
     position: sticky;
@@ -541,7 +543,53 @@
   .fx-filters .picker { width: auto; min-width: 120px; max-width: 168px; }
   .fx-filters .picker-btn { height: 30px; padding: 0 10px; font-size: 12px; }
   .fx-filters .picker-opt { height: 38px; font-size: 12.5px; }
-  .fx-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; }
+  .fx-filter-reset {
+    height: 30px;
+    padding: 0 12px;
+    margin-left: 2px;
+    border: none;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .08);
+    color: var(--text-2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .fx-filter-reset:hover { background: rgba(255, 255, 255, .14); color: var(--text-1); }
+  .fx-filter-reset:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+  /* 固定预留 3×3 卡片高度（3 行 125px + 2 个 24px 行距），翻页时下方分页条不跳动 */
+  .fx-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; min-height: 423px; align-content: start; }
+  /* 分页导航：每页 3×3 张，列表内不分页滚动；固定贴底位置，首页 / 尾页快捷跳转 */
+  .fx-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .fx-pager[hidden] { display: none; }
+  .fx-pager-btn {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .05);
+    color: var(--text-2);
+    font: 12px/1 var(--font-ui);
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .fx-pager-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .12); color: var(--text); }
+  .fx-pager-btn:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+  .fx-pager-btn:disabled { opacity: .35; cursor: default; }
+  .fx-pager-btn[aria-current="page"] {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+    font-weight: 600;
+  }
   .fx-card {
     position: relative;
     padding: 0;
@@ -608,11 +656,32 @@
     transition: opacity 140ms ease;
   }
   /* 三角重心 (38/3, 38/3)，文字中心落在重心上才不压直角边与斜边 */
-  .fx-sticker-hot-text {
+  .fx-sticker-hot-text,
+  .fx-sticker-new-text {
     position: absolute;
     left: 12.67px;
     top: 12.67px;
     transform: translate(-50%, -50%) rotate(-45deg);
+  }
+  /* 左上角：New 三角角标（样式同 Hot，绿底白字；发布时间 3 天内显示，优先于 Hot） */
+  .fx-sticker--new {
+    top: 0;
+    left: 0;
+    width: 38px;
+    height: 38px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    border-top-left-radius: 9px;
+    background: linear-gradient(135deg, #2fd06a 0%, #12923f 50%, transparent 50%);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .2px;
+    line-height: 1;
+    -webkit-text-stroke: .4px #fff;
+    paint-order: stroke fill;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    transition: opacity 140ms ease;
   }
   /* 右上角：白线「i」详情标识（无底色，可悬浮）；完整落在卡片内，只有悬浮在它上面才展开详情蒙版 */
   .fx-sticker--info {
@@ -695,6 +764,7 @@
   }
   .fx-card:has(.fx-sticker--info:hover) .fx-detail { opacity: 1; }
   .fx-card:has(.fx-sticker--info:hover) .fx-sticker--hot,
+  .fx-card:has(.fx-sticker--info:hover) .fx-sticker--new,
   .fx-card:has(.fx-sticker--info:hover) .fx-sticker--price { opacity: 0; }
   .fx-detail-row {
     display: flex;

@@ -1,4 +1,4 @@
-/* 星弦 · SDK 生命周期适配（只做接入，不改视觉与动画实现）
+/* 星弦漫天 · SDK 生命周期适配（只做接入，不改视觉与动画实现）
    - 引擎构造 / init 放进 mount(ctx)，时钟统一读 ctx.clock
    - render(frame) 只消费 SDK 数据：pair 模式的 frame.next 交给 setLyric
    - dispose() 只清理本皮肤资源 */

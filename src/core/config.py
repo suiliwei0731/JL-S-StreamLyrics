@@ -72,7 +72,7 @@ DEFAULT_MOTION_EFFECT = "star-strings"
 _MOTION_META_FIELDS = ("name", "author", "price", "style", "tags", "uploaded_at", "recommended")
 _MOTION_LINE_FEEDS = ("current", "pair", "words")
 # 皮肤风格标签（控制台「风格」筛选的选项来源）
-_MOTION_STYLES = ("红歌", "简约", "朴素", "复古")
+_MOTION_STYLES = ("国风", "简约", "复古", "节日")
 # 控制台悬浮详情里的自由标签（如「民族风」「蓝色」）：最多存 6 个、每个 1–4 字、详情只显示前 3 个
 _MOTION_TAGS_MAX = 6
 _MOTION_TAG_LEN_MAX = 4

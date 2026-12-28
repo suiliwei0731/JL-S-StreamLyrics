@@ -1,4 +1,4 @@
-/* 圣诞 · SDK 生命周期适配（不拆句、不建第二套时钟）
+/* 圣诞雪夜 · SDK 生命周期适配（不拆句、不建第二套时钟）
  * - 引擎在 mount(ctx) 内创建，时间源统一读 ctx.clock.position()
  * - render(frame) 只消费 SDK 已拆好的 frame.line / frame.fontFamily
  * - dispose() 只停 rAF、移除画布并清理本皮肤状态 */

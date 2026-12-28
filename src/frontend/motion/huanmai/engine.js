@@ -1,4 +1,4 @@
-/* engine.js - 幻脉分镜引擎（Canvas 2D，SDK 时钟驱动）。
+/* engine.js - 幻脉霓虹分镜引擎（Canvas 2D，SDK 时钟驱动）。
  *
  * 设计要点：
  *  - 输入是 SDK 已拆好的 frame.lines（splitPer=2 的词组，可能带逐字 words）；本引擎不拆句、不建第二套时钟；

@@ -1,4 +1,4 @@
-/* 云歌 · SDK 生命周期适配（只做接入，不改视觉与动画实现）
+/* 云歌民谣 · SDK 生命周期适配（只做接入，不改视觉与动画实现）
    - brocade 的构建放进 mount(ctx)，时钟统一读 ctx.clock
    - render(frame) 只消费 SDK 数据：字体沿用 fx.applyFont，歌词交给 setLine
    - dispose() 只清理本皮肤资源 */

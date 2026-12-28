@@ -24,14 +24,16 @@ const MOCK_STATE = {
   // 仅浏览器预览（无 pywebview）时使用的清单，与 motion/catalog.json 保持一致；
   // 真实环境以 get_state().motion_effects 为准
   motion_effects: [
-    { id: 'black-gold-dj', name: '黑金', author: 'SLW_0731', price: 0.00, style: '复古', tags: ['复古', '金色'], uploaded_at: '2026.12.22 09:10', recommended: false },
-    { id: 'christmas', name: '圣诞', author: 'SLW_0731', price: 0.00, style: '复古', tags: ['圣诞', '金色', '动感'], uploaded_at: '2026.12.24 15:00', recommended: true },
-    { id: 'cloud-song', name: '云歌', author: 'SLW_0731', price: 0.00, style: '朴素', tags: ['民族风', '蓝色'], uploaded_at: '2026.12.21 10:20', recommended: false },
-    { id: 'falling-rain', name: '落雨', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '白色'], uploaded_at: '2026.12.22 11:30', recommended: false },
-    { id: 'huanmai', name: '幻脉', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['霓虹', '炫彩', '动感'], uploaded_at: '2026.12.23 17:20', recommended: true },
-    { id: 'shiguang', name: '拾光', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '蓝色'], uploaded_at: '2026.12.22 12:40', recommended: false },
-    { id: 'splendid-chapter', name: '华章', author: 'SLW_0731', price: 0.00, style: '红歌', tags: ['红歌', '红色'], uploaded_at: '2026.12.22 13:50', recommended: true },
-    { id: 'star-strings', name: '星弦', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '蓝色'], uploaded_at: '2026.12.22 14:00', recommended: false },
+    { id: 'black-gold-dj', name: '黑金碟机', author: 'SLW_0731', price: 0.00, style: '复古', tags: ['复古', '金色'], uploaded_at: '2026.12.22 09:10', recommended: false },
+    { id: 'christmas', name: '圣诞雪夜', author: 'SLW_0731', price: 0.00, style: '节日', tags: ['圣诞', '金色', '动感'], uploaded_at: '2026.12.24 15:00', recommended: true },
+    { id: 'cloud-song', name: '云歌民谣', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['民族风', '蓝色'], uploaded_at: '2026.12.21 10:20', recommended: false },
+    { id: 'falling-rain', name: '落雨听风', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '白色'], uploaded_at: '2026.12.22 11:30', recommended: false },
+    { id: 'huanmai', name: '幻脉霓虹', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['霓虹', '炫彩', '动感'], uploaded_at: '2026.12.23 17:20', recommended: true },
+    { id: 'shiguang', name: '拾光流年', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '蓝色'], uploaded_at: '2026.12.22 12:40', recommended: false },
+    { id: 'splendid-chapter', name: '华章锦绣', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['红歌', '红色'], uploaded_at: '2026.12.22 13:50', recommended: true },
+    { id: 'star-strings', name: '星弦漫天', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '蓝色'], uploaded_at: '2026.12.22 14:00', recommended: false },
+    { id: 'arcade', name: '复古电玩', author: 'SLW_0731', price: 0.00, style: '复古', tags: ['像素', '霓虹', '动感'], uploaded_at: '2026.12.26 17:30', recommended: true },
+    { id: 'sleepless-monologue', name: '不眠独白', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '极简', '模糊'], uploaded_at: '2026.12.28 00:30', recommended: true },
   ],
   prev_rows: 1, next_rows: 2, scroll_speed: 0.45, offset_ms: 0,
   bg_color: '#00ff00', bg_mode: 'green', max_chars: 22,
@@ -259,6 +261,12 @@ function applyLayoutFreeze(key) {
 // 卡片截图属于 UI 资源，仍按 img/effects/<id>.png 对应。
 let motionCardsKey = null;
 const fxFilter = { pay: 'all', sort: 'hot-desc', style: 'all' };
+// 动效卡片分页：每页 3×3 张，不用滚动加载；首页 / 尾页可一键跳转
+const FX_PAGE_SIZE = 9;
+let fxPage = 1;
+let fxLastFilterKey = '';
+let fxListCache = [];
+let fxSoonCard = null;
 
 function motionEffects(state) {
   const s = state || S;
@@ -297,6 +305,15 @@ function effectUploadTs(e) {
   const t = Date.parse(m[1] + '-' + pad(m[2]) + '-' + pad(m[3]) + 'T' + pad(m[4]) + ':' + m[5]);
   return Number.isFinite(t) ? t : 0;
 }
+// 新角标：发布时间距今 3 天内显示（优先于 Hot），超过 3 天不再显示
+const EFFECT_NEW_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+function effectIsNew(e) {
+  const ts = effectUploadTs(e);
+  if (!ts) return false;
+  // upload_ts 来自后端是 epoch 秒，正则兜底得到的是毫秒
+  const ms = ts < 1e12 ? ts * 1000 : ts;
+  return Math.abs(Date.now() - ms) <= EFFECT_NEW_WINDOW_MS;
+}
 // 悬浮详情里的发布时间：统一显示成「2026.12.21 09:51」；解析不了显示「—」
 function effectDateText(e) {
   const m = /^(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})[ T](\d{1,2}):(\d{2})/.exec(String((e && e.uploaded_at) || '').trim());
@@ -326,8 +343,9 @@ function filteredMotionEffects(list) {
       || (fxFilter.pay === 'free' ? effectFree(e) : !effectFree(e)))
     .filter(e => fxFilter.style === 'all' || (e.style || '') === fxFilter.style);
   const byUpload = (a, b) => effectUploadTs(b) - effectUploadTs(a);
-  // 热门推荐：按是否热门分档，热门档在前；同一档位内（都是热门，或都不是）一律按发布时间最新排序
-  const fxHotCompare = (a, b) => (Number(!!b.recommended) - Number(!!a.recommended)) || byUpload(a, b);
+  // 热门推荐：推荐位在前；推荐位中显示 Hot 角标的优先于被 New 角标盖住的，同档按发布时间最新排序
+  const fxHotRank = e => (e.recommended ? (effectIsNew(e) ? 2 : 3) : 0);
+  const fxHotCompare = (a, b) => (fxHotRank(b) - fxHotRank(a)) || byUpload(a, b);
   const cmp = {
     'price-desc': (a, b) => effectPrice(b) - effectPrice(a) || byUpload(a, b),
     'price-asc': (a, b) => effectPrice(a) - effectPrice(b) || byUpload(a, b),
@@ -341,14 +359,36 @@ function filteredMotionEffects(list) {
 function renderMotionCards(state) {
   const all = motionEffects(state);
   const list = filteredMotionEffects(all);
-  const key = JSON.stringify([all, fxFilter]);
+  const filterKey = JSON.stringify(fxFilter);
+  if (filterKey !== fxLastFilterKey) {  // 筛选 / 排序变化时回到第一页
+    fxLastFilterKey = filterKey;
+    fxPage = 1;
+  }
+  const key = JSON.stringify([all, fxFilter, all.map(e => effectIsNew(e) ? 1 : 0)]);
   if (key === motionCardsKey) return;  // 300ms 轮询不重建 DOM
   motionCardsKey = key;
+  fxListCache = list;
+  renderFxPage();
+}
+
+function fxSetPage(page) {
+  if (page === fxPage) return;
+  fxPage = page;
+  renderFxPage();
+}
+
+// 分页渲染：每页最多 FX_PAGE_SIZE 张（3×3），列表本身不滚动；
+// 「更多动效敬请期待」占位卡只在最后一页末尾出现，保证每页不超过 3 行。
+function renderFxPage() {
   const box = $('fxList');
   if (!box) return;
+  if (!fxSoonCard) fxSoonCard = box.querySelector('.fx-soon');
+  const pages = Math.max(1, Math.ceil(fxListCache.length / FX_PAGE_SIZE));
+  fxPage = Math.min(Math.max(1, fxPage), pages);
+  const start = (fxPage - 1) * FX_PAGE_SIZE;
+  const items = fxListCache.slice(start, start + FX_PAGE_SIZE);
   box.querySelectorAll('button.fx-card').forEach(el => el.remove());
-  const soon = box.querySelector('.fx-soon');
-  list.forEach(e => {
+  items.forEach(e => {
     const btn = document.createElement('button');
     btn.className = 'fx-card';
     btn.type = 'button';
@@ -363,16 +403,17 @@ function renderMotionCards(state) {
     img.width = 176;
     img.height = 88;
     wrap.appendChild(img);
-    // 左上角：仅推荐皮肤挂「Hot」红底三角角标（官方角标已取消）
-    if (e.recommended) {
-      const hot = document.createElement('span');
-      hot.className = 'fx-sticker fx-sticker--hot';
-      hot.setAttribute('aria-label', '热门');
-      const hotText = document.createElement('span');
-      hotText.className = 'fx-sticker-hot-text';
-      hotText.textContent = 'Hot';
-      hot.appendChild(hotText);
-      btn.appendChild(hot);
+    // 左上角：发布时间 3 天内挂「New」绿底三角角标（优先于 Hot）；否则推荐皮肤挂「Hot」红底三角角标
+    const isNew = effectIsNew(e);
+    if (isNew || e.recommended) {
+      const sticker = document.createElement('span');
+      sticker.className = 'fx-sticker ' + (isNew ? 'fx-sticker--new' : 'fx-sticker--hot');
+      sticker.setAttribute('aria-label', isNew ? '最新' : '热门');
+      const stickerText = document.createElement('span');
+      stickerText.className = isNew ? 'fx-sticker-new-text' : 'fx-sticker-hot-text';
+      stickerText.textContent = isNew ? 'New' : 'Hot';
+      sticker.appendChild(stickerText);
+      btn.appendChild(sticker);
     }
     // 右上角：白线「i」详情标识（无底色）；仅悬浮在该按钮上时下方出现模糊详情蒙版
     const info = document.createElement('span');
@@ -454,10 +495,42 @@ function renderMotionCards(state) {
     tagRow.appendChild(tagVal);
     detail.appendChild(tagRow);
     btn.appendChild(detail);
-    box.insertBefore(btn, soon);
+    box.appendChild(btn);
   });
-  // 占位卡片始终是筛选结果的最后一张
-  if (soon) box.appendChild(soon);
+  // 占位卡片只在最后一页末尾出现
+  if (fxSoonCard) {
+    if (fxPage === pages) box.appendChild(fxSoonCard);
+    else fxSoonCard.remove();
+  }
+  renderFxPager(pages);
+  setPressed('fxList', 'fx', motionChoice());
+}
+
+function renderFxPager(pages) {
+  const bar = $('fxPager');
+  if (!bar) return;
+  bar.textContent = '';
+  if (pages <= 1) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const mk = (label, page, opts) => {
+    const o = opts || {};
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fx-pager-btn';
+    b.textContent = label;
+    if (o.disabled) b.disabled = true;
+    if (o.current) b.setAttribute('aria-current', 'page');
+    b.addEventListener('click', () => fxSetPage(page));
+    return b;
+  };
+  // 首页 / 尾页快捷跳转 + 上一页 / 下一页 + 页码
+  bar.appendChild(mk('首页', 1, { disabled: fxPage === 1 }));
+  bar.appendChild(mk('上一页', fxPage - 1, { disabled: fxPage === 1 }));
+  for (let i = 1; i <= pages; i++) {
+    bar.appendChild(mk(String(i), i, { current: i === fxPage }));
+  }
+  bar.appendChild(mk('下一页', fxPage + 1, { disabled: fxPage === pages }));
+  bar.appendChild(mk('尾页', pages, { disabled: fxPage === pages }));
 }
 
 // 动效模式下除字体外全部参数由特效自身固定、不可自定义（冻结行的角标文案）。
@@ -1076,6 +1149,15 @@ function onFxFilterChange() {
 initPicker('fxPayPicker', v => { fxFilter.pay = v; onFxFilterChange(); });
 initPicker('fxSortPicker', v => { fxFilter.sort = v; onFxFilterChange(); });
 initPicker('fxStylePicker', v => { fxFilter.style = v; onFxFilterChange(); });
+$('fxResetFilters')?.addEventListener('click', () => {
+  fxFilter.pay = 'all';
+  fxFilter.sort = 'hot-desc';
+  fxFilter.style = 'all';
+  pickerSet('fxPayPicker', 'all');
+  pickerSet('fxSortPicker', 'hot-desc');
+  pickerSet('fxStylePicker', 'all');
+  onFxFilterChange();
+});
 
 $('fxList').addEventListener('click', (e) => {
   const card = e.target.closest('.fx-card');
@@ -1188,7 +1270,7 @@ $('reloadBtn').addEventListener('click', () => call('refresh_lyrics'));
 // 悬浮或点击图标弹出可复制文本（不展示二维码）
 const CONTACTS = {
   wechat: { name: '微信', value: 'SLW_0731' },
-  douyin: { name: '抖音', value: '164761298' },
+  douyin: { name: '抖音', value: '30418670457' },
   mail: { name: '网易邮箱', value: 'jianliuforge@163.com' },
 };
 
