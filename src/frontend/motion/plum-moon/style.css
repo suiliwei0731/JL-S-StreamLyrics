@@ -1,0 +1,77 @@
+/* 暗香疏影 · 竖排两行 · 字体跟随控制台设置，不写死
+   尺寸按 288×608 窗口（基准舞台 360×760 的 80%）等比给值 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  background: transparent;
+  overflow: hidden;
+  cursor: default;
+  user-select: none;
+}
+#stage {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  --font: "KaiTi", "楷体", "STKaiti", serif;
+  --col-w: 51.2px;
+  --char-size: 44.8px;
+  --char-cell: 54.4px;
+  --up-x: 110.4px;
+  --down-x: 177.6px;
+  /* 歌词中线：上下句围绕中线作垂直居中，不再顶部固定 */
+  --lyric-cy: 284.8px;
+  /* 上下句的垂直错位量：上句在线上、下句在线下 */
+  --line-gap: 48px;
+  --ink: #fffdf8;
+  font-family: var(--font);
+}
+#scene {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.col {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--col-w);
+  transform: translate(-50%, -50%);
+}
+.col.up { left: var(--up-x); top: calc(var(--lyric-cy) - var(--line-gap) / 2); }
+.col.down { left: var(--down-x); top: calc(var(--lyric-cy) + var(--line-gap) / 2); }
+.ch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--col-w);
+  height: var(--char-cell);
+  font-family: var(--font);
+  font-size: var(--char-size);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow: 0 2.6px 5.6px rgba(0,0,0,.78), 0 1.2px 2.6px rgba(0,0,0,.60),
+               0 0 11px rgba(228,236,232,.12);
+  white-space: pre;
+  transition: text-shadow .5s ease,
+              opacity .55s cubic-bezier(.22,.72,.28,1),
+              filter .55s cubic-bezier(.22,.72,.28,1),
+              transform .55s cubic-bezier(.22,.72,.28,1);
+}
+.ch.space { height: calc(var(--char-cell) * 0.5); }
+/* 当前句微弱月白光晕，与画面月轮呼应 */
+.col.current .ch {
+  text-shadow: 0 2.6px 5.6px rgba(0,0,0,.78), 0 1.2px 2.6px rgba(0,0,0,.60),
+               0 0 13px rgba(228,238,234,.36);
+}
+/* 逐字落定：未唱到的字为淡墨模糊，唱到后落定（时间由 skin.js 按 KRC 逐字驱动） */
+.ch.pending {
+  opacity: 0.16;
+  filter: blur(5.6px);
+  transform: translateY(-7.2px) scale(1.05);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch { transition: text-shadow .5s ease; }
+}

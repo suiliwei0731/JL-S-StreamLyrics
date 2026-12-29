@@ -99,6 +99,33 @@
       "tags": ["简约", "白色", "信笺"],
       "uploaded_at": "2026.12.28 12:00",
       "recommended": false
+    },
+    "ink-bamboo": {
+      "name": "茶烟墨韵",
+      "author": "SLW_0731",
+      "price": 0.0,
+      "style": "国风",
+      "tags": ["国风", "水墨", "竖排"],
+      "uploaded_at": "2026.12.28 19:15",
+      "recommended": false
+    },
+    "plum-moon": {
+      "name": "暗香疏影",
+      "author": "SLW_0731",
+      "price": 0.0,
+      "style": "国风",
+      "tags": ["国风", "水墨", "梅月"],
+      "uploaded_at": "2026.12.28 20:05",
+      "recommended": false
+    },
+    "hk-cassette": {
+      "name": "港式怀旧",
+      "author": "SLW_0731",
+      "price": 0.0,
+      "style": "复古",
+      "tags": ["港风", "复古", "暖色"],
+      "uploaded_at": "2026.12.25 21:10",
+      "recommended": true
     }
   }
 }

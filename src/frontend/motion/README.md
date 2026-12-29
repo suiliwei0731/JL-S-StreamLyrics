@@ -85,7 +85,7 @@ motion/
 表里没有该皮肤条目或字段时按默认值处理（`name` 回退皮肤 id），单个字段写错只回退该字段默认值并记日志，
 不丢整条、不影响皮肤加载。前端不直接读取这两份文件，展示字段由 `console_api.get_state().motion_effects` 下发。
 
-当前十一套皮肤配置（写入各自 `effect.json`）：
+当前十四套皮肤配置（写入各自 `effect.json`）：
 
 | id | size | lineFeed | splitPer |
 | --- | --- | --- | ---: |
@@ -100,6 +100,9 @@ motion/
 | arcade | [880, 618] | current | 9 |
 | sleepless-monologue | [672, 380] | current | 7 |
 | plain-letter | [1200, 200] | current | 11 |
+| ink-bamboo | [288, 608] | current | 8 |
+| plum-moon | [288, 608] | current | 8 |
+| hk-cassette | [819, 282] | pair | 13 |
 
 `black-gold-dj` 的 `perRow: 6` 是双行排版参数，不是拆句参数。
 
