@@ -71,12 +71,11 @@ DEFAULT_MOTION_EFFECT = "star-strings"
 # 展示元数据字段：只允许写在 catalog.json，effect.json 里出现会被忽略并记 warning
 _MOTION_META_FIELDS = ("name", "author", "price", "style", "tags", "uploaded_at", "recommended")
 _MOTION_LINE_FEEDS = ("current", "pair", "words")
-# 皮肤风格标签（控制台「风格」筛选的选项来源）
-_MOTION_STYLES = ("国风", "简约", "复古", "节日")
-# 控制台悬浮详情里的自由标签（如「民族风」「蓝色」）：最多存 6 个、每个 1–4 字、详情只显示前 3 个
+# 皮肤风格分类（控制台「风格」筛选的选项来源，按直播赛道划分，顺序即下拉展示顺序）
+_MOTION_STYLES = ("国风", "情感", "怀旧", "DJ", "节日")
+# 自由标签（如「民族风」「蓝色」）：最多存 6 个、每个 1–4 字（卡片详情暂不展示）
 _MOTION_TAGS_MAX = 6
 _MOTION_TAG_LEN_MAX = 4
-_MOTION_TAGS_SHOWN = 3
 # 展示元数据默认值与价格上限（个位 + 两位小数，0.00–9.99）
 _MOTION_AUTHOR_DEFAULT = "匿名"
 _MOTION_PRICE_MAX = 9.99
@@ -144,7 +143,7 @@ def _parse_effect_meta(data, label):
     - price 只写数字（数字字符串也接受），0.00–9.99（个位 + 两位小数，保留两位小数）；
       0 即免费，写超 9.99 钳到 9.99 并记日志，不会掉成 0.00 变免费
     - style 只认 _MOTION_STYLES，留空或写错都不参与风格筛选
-    - tags 最多 6 个、每个 1–4 字；超字/空项丢弃，前端详情只显示前 3 个
+    - tags 最多 6 个、每个 1–4 字；超字/空项丢弃（卡片详情不展示标签）
     - uploaded_at 为 YYYY.MM.DD HH:MM，非法置空（详情显示 —、排序排后）
     - recommended 布尔，缺省 False；不再使用 hot（无真实数据，热门排序=热门在前、同档位按发布时间最新）
     """
@@ -401,10 +400,17 @@ def motion_effects_list():
     """控制台卡片列表（含筛选/排序用元数据），顺序与 motion_specs 一致。
 
     price 为数值，免费与否由前端按 price <= 0 派生，配置中不使用「免费」标记。
+    orientation 由 effect.json 的 size 派生：宽大于高为 landscape，否则 portrait。
     """
     keys = ("id", "name", "author", "price", "style", "tags",
             "uploaded_at", "upload_ts", "recommended")
-    return [{k: s[k] for k in keys} for s in motion_specs().values()]
+    items = []
+    for spec in motion_specs().values():
+        item = {k: spec[k] for k in keys}
+        w, h = spec["size"]
+        item["orientation"] = "portrait" if h > w else "landscape"
+        items.append(item)
+    return items
 
 
 def motion_config(motion_effect=None):

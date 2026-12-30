@@ -75,8 +75,8 @@ motion/
 | `name` | 可选，控制台卡片与悬浮详情显示的动效名称；不写或写错则回退皮肤 id |
 | `author` | 可选，来源/作者，缺省 `"匿名"`；控制台悬浮详情最多显示前 8 个字，超出用「…」截断 |
 | `price` | 可选，`0.00`–`9.99`（只有个位 + 两位小数），缺省 `0.0`；只写价格数字（`0.00` 即免费；写 `"3.50"` 或 `3.5` 都按 `3.50` 显示），超上限钳到 `9.99`，不会变免费 |
-| `style` | 可选，`国风` / `简约` / `复古` / `节日`；留空或写错都不参与风格筛选 |
-| `tags` | 可选，最多 6 项、每项 1–4 字的字符串数组；空项/超 4 字的项不显示，悬浮详情「标签」只显示前 3 个 |
+| `style` | 可选，`国风` / `情感` / `怀旧` / `DJ` / `节日`（按直播赛道分类，顺序即控制台筛选下拉顺序）；写错不参与风格筛选 |
+| `tags` | 可选，最多 6 项、每项 1–4 字的字符串数组；空项/超 4 字的项忽略（卡片详情当前不展示标签） |
 | `uploaded_at` | 可选，`YYYY.MM.DD HH:MM`（如 `2026.12.21 09:51`），供「上传时间最新」排序与悬浮详情「发布时间」（同一样式），后端另派生 `upload_ts` |
 | `recommended` | 工具侧「热门」推荐位，布尔，缺省 `false`；卡片左上角红底白字「Hot」三角角标；「热门推荐」排序 = 热门在前，同一档位（同为热门或同为非热门）按发布时间最新排序 |
 
@@ -85,7 +85,7 @@ motion/
 表里没有该皮肤条目或字段时按默认值处理（`name` 回退皮肤 id），单个字段写错只回退该字段默认值并记日志，
 不丢整条、不影响皮肤加载。前端不直接读取这两份文件，展示字段由 `console_api.get_state().motion_effects` 下发。
 
-当前十四套皮肤配置（写入各自 `effect.json`）：
+当前十九套皮肤配置（写入各自 `effect.json`）：
 
 | id | size | lineFeed | splitPer |
 | --- | --- | --- | ---: |
@@ -103,6 +103,11 @@ motion/
 | ink-bamboo | [288, 608] | current | 8 |
 | plum-moon | [288, 608] | current | 8 |
 | hk-cassette | [819, 282] | pair | 13 |
+| night-stage | [907, 378] | current | 18 |
+| night-stage-coffee | [907, 378] | current | 18 |
+| night-stage-blue | [907, 378] | current | 18 |
+| haze-focus | [1080, 300] | current | 13 |
+| rotate-squares | [672, 378] | current | 8 |
 
 `black-gold-dj` 的 `perRow: 6` 是双行排版参数，不是拆句参数。
 
@@ -117,8 +122,9 @@ motion/
   `playing` / `lyric_status` 等），新增 `motion`，**只放当前皮肤配置**（上表字段），不复制运行数据；
   `layout_zone=basic` 时仍返回当前所选皮肤配置。
 - 缓存键 `(id, mtime)`（展示元数据表 `catalog.json` 按 `(路径, mtime)` 另行缓存）；`config.py` 与控制台都从扫描结果读取，不再各自硬编码。
-- `console_api.get_state()` 提供 `motion_effects: [{id, name, author, price, style, tags, uploaded_at, upload_ts, recommended}, ...]`，
-  控制台卡片、付费/顺序/风格筛选与悬浮详情均按这份清单生成；截图仍为 `src/frontend/img/effects/<id>.png`。
+- `console_api.get_state()` 提供 `motion_effects: [{id, name, author, price, style, tags, uploaded_at, upload_ts, recommended, orientation}, ...]`，
+  控制台卡片、排版/顺序/风格筛选与悬浮详情均按这份清单生成；截图仍为 `src/frontend/img/effects/<id>.png`。
+  `orientation` 由 `effect.json` 的 `size` 派生（宽大于高为 `landscape` 横版，否则为 `portrait` 竖版），不在 `catalog.json` 手工维护。
 - 前端不得自行读 `effect.json` / `catalog.json`，不得用 `fetch` / XHR 读宿主文件。
 
 ### `window.JL`

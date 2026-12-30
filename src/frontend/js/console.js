@@ -24,16 +24,25 @@ const MOCK_STATE = {
   // 仅浏览器预览（无 pywebview）时使用的清单，与 motion/catalog.json 保持一致；
   // 真实环境以 get_state().motion_effects 为准
   motion_effects: [
-    { id: 'black-gold-dj', name: '黑金碟机', author: 'SLW_0731', price: 0.00, style: '复古', tags: ['复古', '金色'], uploaded_at: '2026.12.22 09:10', recommended: false },
-    { id: 'christmas', name: '圣诞雪夜', author: 'SLW_0731', price: 0.00, style: '节日', tags: ['圣诞', '金色', '动感'], uploaded_at: '2026.12.24 15:00', recommended: true },
-    { id: 'cloud-song', name: '云歌民谣', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['民族风', '蓝色'], uploaded_at: '2026.12.21 10:20', recommended: false },
-    { id: 'falling-rain', name: '落雨听风', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '白色'], uploaded_at: '2026.12.22 11:30', recommended: false },
-    { id: 'huanmai', name: '幻脉霓虹', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['霓虹', '炫彩', '动感'], uploaded_at: '2026.12.23 17:20', recommended: true },
-    { id: 'shiguang', name: '拾光流年', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '蓝色'], uploaded_at: '2026.12.22 12:40', recommended: false },
-    { id: 'splendid-chapter', name: '华章锦绣', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['红歌', '红色'], uploaded_at: '2026.12.22 13:50', recommended: true },
-    { id: 'star-strings', name: '星弦漫天', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '蓝色'], uploaded_at: '2026.12.22 14:00', recommended: false },
-    { id: 'arcade', name: '复古电玩', author: 'SLW_0731', price: 0.00, style: '复古', tags: ['像素', '霓虹', '动感'], uploaded_at: '2026.12.26 17:30', recommended: true },
-    { id: 'sleepless-monologue', name: '不眠独白', author: 'SLW_0731', price: 0.00, style: '简约', tags: ['简约', '极简', '模糊'], uploaded_at: '2026.12.28 00:30', recommended: true },
+    { id: 'black-gold-dj', name: '黑金碟机', author: 'SLW_0731', price: 0.00, style: '怀旧', tags: ['复古', '金色'], uploaded_at: '2026.12.22 09:10', recommended: false, orientation: 'landscape' },
+    { id: 'christmas', name: '圣诞雪夜', author: 'SLW_0731', price: 0.00, style: '节日', tags: ['圣诞', '金色', '动感'], uploaded_at: '2026.12.24 15:00', recommended: true, orientation: 'landscape' },
+    { id: 'cloud-song', name: '云歌民谣', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['民族风', '蓝色'], uploaded_at: '2026.12.21 10:20', recommended: false, orientation: 'landscape' },
+    { id: 'falling-rain', name: '落雨听风', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['简约', '白色'], uploaded_at: '2026.12.22 11:30', recommended: false, orientation: 'landscape' },
+    { id: 'huanmai', name: '幻脉霓虹', author: 'SLW_0731', price: 0.00, style: 'DJ', tags: ['霓虹', '炫彩', '动感'], uploaded_at: '2026.12.23 17:20', recommended: true, orientation: 'landscape' },
+    { id: 'shiguang', name: '拾光流年', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['简约', '蓝色'], uploaded_at: '2026.12.22 12:40', recommended: false, orientation: 'landscape' },
+    { id: 'splendid-chapter', name: '华章锦绣', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['红歌', '红色'], uploaded_at: '2026.12.22 13:50', recommended: true, orientation: 'landscape' },
+    { id: 'star-strings', name: '星弦漫天', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['简约', '蓝色'], uploaded_at: '2026.12.22 14:00', recommended: false, orientation: 'landscape' },
+    { id: 'arcade', name: '复古电玩', author: 'SLW_0731', price: 0.00, style: '怀旧', tags: ['像素', '霓虹', '动感'], uploaded_at: '2026.12.26 17:30', recommended: true, orientation: 'landscape' },
+    { id: 'sleepless-monologue', name: '不眠独白', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['简约', '极简', '模糊'], uploaded_at: '2026.12.28 00:30', recommended: true, orientation: 'landscape' },
+    { id: 'plain-letter', name: '素色信笺', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['简约', '白色', '信笺'], uploaded_at: '2026.12.28 12:00', recommended: false, orientation: 'landscape' },
+    { id: 'hk-cassette', name: '港式怀旧', author: 'SLW_0731', price: 0.00, style: '怀旧', tags: ['港风', '复古', '暖色'], uploaded_at: '2026.12.25 21:10', recommended: true, orientation: 'landscape' },
+    { id: 'ink-bamboo', name: '茶烟墨韵', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['国风', '水墨', '竖排'], uploaded_at: '2026.12.28 19:15', recommended: false, orientation: 'portrait' },
+    { id: 'plum-moon', name: '暗香疏影', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['国风', '水墨', '梅月'], uploaded_at: '2026.12.28 20:05', recommended: false, orientation: 'portrait' },
+    { id: 'night-stage', name: '夜幕光场·暗紫', author: 'SLW_0731', price: 0.00, style: 'DJ', tags: ['暗紫', '烟雾', '舞台'], uploaded_at: '2026.12.29 15:30', recommended: false, orientation: 'landscape' },
+    { id: 'night-stage-coffee', name: '夜幕光场·暖咖', author: 'SLW_0731', price: 0.00, style: 'DJ', tags: ['暖咖', '烟雾', '舞台'], uploaded_at: '2026.12.29 16:20', recommended: false, orientation: 'landscape' },
+    { id: 'night-stage-blue', name: '夜幕光场·深蓝', author: 'SLW_0731', price: 0.00, style: 'DJ', tags: ['深蓝', '烟雾', '舞台'], uploaded_at: '2026.12.29 16:50', recommended: false, orientation: 'landscape' },
+    { id: 'haze-focus', name: '雾光显影', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['雾光', '显影', '灰调'], uploaded_at: '2026.12.29 17:20', recommended: false, orientation: 'landscape' },
+    { id: 'rotate-squares', name: '极光回旋', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['极光', '旋转', '星夜'], uploaded_at: '2026.12.30 10:30', recommended: false, orientation: 'landscape' },
   ],
   prev_rows: 1, next_rows: 2, scroll_speed: 0.45, offset_ms: 0,
   bg_color: '#00ff00', bg_mode: 'green', max_chars: 22,
@@ -260,7 +269,7 @@ function applyLayoutFreeze(key) {
 // 皮肤清单来自 get_state().motion_effects（由 effect.json 扫描生成，展示元数据以 motion/catalog.json 为准），此处不维护第二份。
 // 卡片截图属于 UI 资源，仍按 img/effects/<id>.png 对应。
 let motionCardsKey = null;
-const fxFilter = { pay: 'all', sort: 'hot-desc', style: 'all' };
+const fxFilter = { orientation: 'all', sort: 'hot-desc', style: 'all' };
 // 动效卡片分页：每页 3×3 张，不用滚动加载；首页 / 尾页可一键跳转
 const FX_PAGE_SIZE = 9;
 let fxPage = 1;
@@ -328,19 +337,10 @@ function effectAuthor(e) {
   const name = raw || '匿名';
   return name.length > EFFECT_AUTHOR_SHOWN ? name.slice(0, EFFECT_AUTHOR_SHOWN) + '…' : name;
 }
-// 悬浮详情里的自由标签（如「民族风」「蓝色」）：最多显示前 3 个，每个只认 1–4 字，超字的不显示
-const EFFECT_TAGS_SHOWN = 3;
-const EFFECT_TAG_LEN_MAX = 4;
-function effectTags(e) {
-  const raw = e && e.tags;
-  const tags = Array.isArray(raw) ? raw.filter(t => typeof t === 'string' && t.trim()).map(t => t.trim()) : [];
-  return tags.filter(t => t.length <= EFFECT_TAG_LEN_MAX).slice(0, EFFECT_TAGS_SHOWN);
-}
 
 function filteredMotionEffects(list) {
   const out = list.filter(e => e && e.id)
-    .filter(e => fxFilter.pay === 'all'
-      || (fxFilter.pay === 'free' ? effectFree(e) : !effectFree(e)))
+    .filter(e => fxFilter.orientation === 'all' || e.orientation === fxFilter.orientation)
     .filter(e => fxFilter.style === 'all' || (e.style || '') === fxFilter.style);
   const byUpload = (a, b) => effectUploadTs(b) - effectUploadTs(a);
   // 热门推荐：推荐位在前；推荐位中显示 Hot 角标的优先于被 New 角标盖住的，同档按发布时间最新排序
@@ -378,12 +378,13 @@ function fxSetPage(page) {
 }
 
 // 分页渲染：每页最多 FX_PAGE_SIZE 张（3×3），列表本身不滚动；
-// 「更多动效敬请期待」占位卡只在最后一页末尾出现，保证每页不超过 3 行。
+// 「更多动效敬请期待」占位卡作为最后一张卡一起参与分页，只在最后一页出现，保证每页不超过 3 行。
 function renderFxPage() {
   const box = $('fxList');
   if (!box) return;
   if (!fxSoonCard) fxSoonCard = box.querySelector('.fx-soon');
-  const pages = Math.max(1, Math.ceil(fxListCache.length / FX_PAGE_SIZE));
+  const total = fxListCache.length + (fxSoonCard ? 1 : 0);
+  const pages = Math.max(1, Math.ceil(total / FX_PAGE_SIZE));
   fxPage = Math.min(Math.max(1, fxPage), pages);
   const start = (fxPage - 1) * FX_PAGE_SIZE;
   const items = fxListCache.slice(start, start + FX_PAGE_SIZE);
@@ -452,7 +453,7 @@ function renderFxPage() {
     name.textContent = e.name || e.id;
     btn.appendChild(wrap);
     btn.appendChild(name);
-    // 悬浮详情蒙版：磨砂玻璃上显示名称 / 作者 / 发布时间 / 售价 / 标签
+    // 悬浮详情蒙版：磨砂玻璃上显示名称 / 作者 / 发布时间 / 售价
     const detail = document.createElement('span');
     detail.className = 'fx-detail';
     detail.setAttribute('aria-hidden', 'true');
@@ -473,27 +474,6 @@ function renderFxPage() {
     addDetailRow('作者', effectAuthor(e));
     addDetailRow('发布时间', effectDateText(e));
     addDetailRow('售价', effectPrice(e).toFixed(2) + '元');
-    const tags = effectTags(e);
-    const tagRow = document.createElement('span');
-    tagRow.className = 'fx-detail-row';
-    const tagKey = document.createElement('span');
-    tagKey.className = 'fx-detail-k';
-    tagKey.textContent = '标签：';
-    const tagVal = document.createElement('span');
-    tagVal.className = 'fx-detail-v fx-detail-tags';
-    if (tags.length) {
-      tags.forEach(t => {
-        const chip = document.createElement('span');
-        chip.className = 'fx-detail-tag';
-        chip.textContent = t;
-        tagVal.appendChild(chip);
-      });
-    } else {
-      tagVal.textContent = '—';
-    }
-    tagRow.appendChild(tagKey);
-    tagRow.appendChild(tagVal);
-    detail.appendChild(tagRow);
     btn.appendChild(detail);
     box.appendChild(btn);
   });
@@ -1146,14 +1126,14 @@ function onFxFilterChange() {
   renderMotionCards();
   setPressed('fxList', 'fx', motionChoice());
 }
-initPicker('fxPayPicker', v => { fxFilter.pay = v; onFxFilterChange(); });
+initPicker('fxLayoutPicker', v => { fxFilter.orientation = v; onFxFilterChange(); });
 initPicker('fxSortPicker', v => { fxFilter.sort = v; onFxFilterChange(); });
 initPicker('fxStylePicker', v => { fxFilter.style = v; onFxFilterChange(); });
 $('fxResetFilters')?.addEventListener('click', () => {
-  fxFilter.pay = 'all';
+  fxFilter.orientation = 'all';
   fxFilter.sort = 'hot-desc';
   fxFilter.style = 'all';
-  pickerSet('fxPayPicker', 'all');
+  pickerSet('fxLayoutPicker', 'all');
   pickerSet('fxSortPicker', 'hot-desc');
   pickerSet('fxStylePicker', 'all');
   onFxFilterChange();

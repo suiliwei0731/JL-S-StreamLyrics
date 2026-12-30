@@ -75,6 +75,9 @@ class Api:
     STALE_TIMEOUT = 4.0
     # 快照持续刷新但 playing=true 且 position_ms 不变超过这个秒数，视为进度冻结
     FROZEN_TIMEOUT = 10.0
+    # worker 采集线程（_tick）超过这个秒数没有完成一拍，视为卡在 UIA 调用上；
+    # 首次 tick 做窗口发现 + UIA 子树 BFS 最慢也在 10s 内，留出余量避免误杀
+    TICK_TIMEOUT = 15.0
 
     def __init__(self):
         self.lock = threading.Lock()
@@ -753,7 +756,20 @@ class Api:
                     # 否则「进程活着但一直不产出快照」的情形永远检测不到
                     stale = time.monotonic() - last_spawn > self.STALE_TIMEOUT
                 key = None
+                tick_stale = False
                 snap = ipc.read_json(self.state_path)
+                if isinstance(snap, dict) and "tick_ts" in snap:
+                    # 采集线程卡在 UIA 调用上时，worker 主循环仍每 0.3s 写旧快照：
+                    # state.json 的 mtime 一直新鲜，stale 判定失效；playing=false
+                    # 时 frozen 也不适用。用最近一拍完成时间兜底。刚拉起 worker
+                    # 的启动宽限期内不判，避免磁盘上还没被覆盖的旧快照误杀。
+                    elapsed = time.monotonic() - last_spawn
+                    if elapsed > self.TICK_TIMEOUT:
+                        try:
+                            tick_ts = float(snap.get("tick_ts") or 0.0)
+                        except (TypeError, ValueError):
+                            tick_ts = 0.0
+                        tick_stale = time.time() - tick_ts > self.TICK_TIMEOUT
                 if isinstance(snap, dict) and snap.get("playing"):
                     try:
                         pos = int(snap.get("position_ms") or 0)
@@ -775,15 +791,15 @@ class Api:
                     pos_changed_at = time.monotonic()
                 frozen = (key is not None and not stale
                           and time.monotonic() - pos_changed_at > self.FROZEN_TIMEOUT)
-            need_restart = stale or frozen
+            need_restart = stale or frozen or tick_stale
             if not need_restart:
                 backoff = 1.0
                 continue
             if time.monotonic() - last_spawn < backoff:
                 continue
             logger.info(
-                "watchdog respawn needed (worker=%s, stale=%s, frozen=%s)",
-                "None" if w is None else w.poll(), stale, frozen,
+                "watchdog respawn needed (worker=%s, stale=%s, frozen=%s, tick_stale=%s)",
+                "None" if w is None else w.poll(), stale, frozen, tick_stale,
             )
             self._spawn_worker()
             last_spawn = time.monotonic()

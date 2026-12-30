@@ -1,0 +1,74 @@
+/* 雾光显影（1080×300）
+   背景白雾与光晕点由 scene.js 铺满整窗并四边渐隐透明；歌词只有一句纯白宋体大字、
+   水平靠左垂直居中，带暗色投影与白雾拉开反差；换句时由 skin.js 逐字随机「由大到小、透明模糊到清晰」显影。 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 画布与歌词共用 1080×300 设计坐标 */
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 300px;
+  overflow: hidden;
+  background: transparent;
+  transform-origin: 0 0;
+  --font: "Songti SC", "STSong", "华文中宋", "STZhongsong", "SimSun", "宋体", serif;
+  font-family: var(--font);
+}
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* 歌词区：水平靠左、垂直居中（设计坐标 left 90 / 行高 74，top 113 → 中线 y=150 居中），
+   左边缘固定 90；单句上限 13 字（69px 字 + 4px 字间距，满行 ≈ 945px，右端到 1035，右侧余 45），
+   超宽时 skin.js 对 .line 整行等比缩小 */
+.lyric-wrap {
+  position: absolute;
+  left: calc(var(--ox, 0px) + 90px * var(--k, 1));
+  top: calc(var(--oy, 0px) + 113px * var(--k, 1));
+  transform: scale(var(--k, 1));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.line {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 74px;
+  white-space: nowrap;
+  font-family: var(--font);
+  font-size: 69px;
+  font-weight: 400; /* Chrome 对 >400 的合成加粗会破坏白字质感，固定 400 */
+  line-height: 1;
+  letter-spacing: 4px;
+  color: #fff; /* 字完全不透明，纯白 */
+  /* 暗色投影：白雾（近白底）上拉出字缘反差，避免白字看不清；底层保留很淡的白色光晕 */
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .28), 0 4px 14px rgba(0, 0, 0, .19), 0 0 16px rgba(255, 255, 255, .07);
+  transform-origin: left center;
+  will-change: transform;
+}
+.line.empty { visibility: hidden; }
+.ch {
+  display: inline-block;
+  white-space: pre;
+  will-change: filter, opacity, transform;
+}
+.ch:last-child { letter-spacing: 0; } /* 不在行尾多留 4px 空隙 */
+@media (prefers-reduced-motion: reduce) {
+  .ch { will-change: auto; }
+}

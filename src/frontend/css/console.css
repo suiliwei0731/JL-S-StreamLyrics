@@ -743,7 +743,7 @@
     -webkit-text-stroke-width: .35px;
   }
   /* 悬浮详情蒙版：磨砂玻璃盖住截图，角标/价签同时淡出，详情图标保持清晰，
-     按行显示 名称 / 作者 / 发布时间 / 售价 / 标签 */
+     按行显示 名称 / 作者 / 发布时间 / 售价 */
   .fx-detail {
     position: absolute;
     inset: 1px;
@@ -783,18 +783,6 @@
     font-weight: 600;
     text-align: left;
     overflow-wrap: anywhere;
-  }
-  .fx-detail-tags { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 3px; }
-  .fx-detail-tag {
-    padding: 0 5px;
-    border-radius: 999px;
-    background: rgba(10, 132, 255, .24);
-    box-shadow: inset 0 0 0 1px rgba(120, 180, 255, .4);
-    color: #d6e8ff;
-    font-size: 10.5px;
-    font-weight: 600;
-    line-height: 16px;
-    white-space: nowrap;
   }
   .fx-card:hover { border-color: rgba(255, 255, 255, .24); }
   .fx-card:hover .fx-name { color: var(--text); }

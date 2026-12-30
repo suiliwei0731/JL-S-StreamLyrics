@@ -40,6 +40,15 @@ _kernel32.CloseHandle.restype = ctypes.c_int
 _user32 = ctypes.windll.user32
 _user32.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
 _user32.GetWindowTextW.restype = ctypes.c_int
+_ENUM_WINDOWS_PROC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+_user32.EnumWindows.argtypes = [_ENUM_WINDOWS_PROC, ctypes.c_void_p]
+_user32.EnumWindows.restype = ctypes.c_int
+_user32.IsWindow.argtypes = [ctypes.c_void_p]
+_user32.IsWindow.restype = ctypes.c_int
+_user32.GetWindowThreadProcessId.argtypes = [
+    ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32),
+]
+_user32.GetWindowThreadProcessId.restype = ctypes.c_uint32
 
 TIME_RE = re.compile(r'(\d{1,2}):(\d{2})\s*/\s*(\d{1,2}):(\d{2})')
 
@@ -100,6 +109,54 @@ def _get_window_text(win):
         return (win.Name or "").strip()
     except Exception:
         return ""
+
+
+def _enum_top_windows():
+    """Win32 EnumWindows 枚举全部顶层窗口句柄。
+
+    不走 UIA 的 root.GetChildren()：它用 ViewWalker 沿桌面所有顶层窗口逐个
+    GetNextSiblingElement，遇到无响应的 UIA provider 会永久阻塞，把采集线程卡死。
+    """
+    handles = []
+
+    def _on_window(hwnd, lparam):
+        if hwnd:
+            handles.append(hwnd)
+        return True
+
+    try:
+        _user32.EnumWindows(_ENUM_WINDOWS_PROC(_on_window), 0)
+    except Exception:
+        pass
+    return handles
+
+
+def _hwnd_process_id(hwnd):
+    try:
+        pid = ctypes.c_uint32(0)
+        _user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        return int(pid.value)
+    except Exception:
+        return 0
+
+
+def _hwnd_text(hwnd):
+    try:
+        buf = ctypes.create_unicode_buffer(512)
+        _user32.GetWindowTextW(hwnd, buf, 512)
+        return (buf.value or "").strip()
+    except Exception:
+        return ""
+
+
+def _is_window_alive(win):
+    """缓存窗口存活校验：只问 Win32 IsWindow，不走 uiautomation 的 Exists()
+    （对直接句柄控件它会调 UIA ViewWalker.GetParentElement，可能阻塞）。"""
+    try:
+        hwnd = win.NativeWindowHandle
+        return bool(hwnd) and bool(_user32.IsWindow(hwnd))
+    except Exception:
+        return False
 
 
 def _parse_window_track(window_text, player):
@@ -210,6 +267,9 @@ class PlayerState:
         self._uia_pos_s = 0
         self._uia_read_time = 0.0
         self._last_pos_s = 0.0  # 上次写出的位置，用于播放中「只进不退」
+        # 采集线程最近一次完成 _tick 的墙钟时间：UIA 调用永久阻塞时主循环仍在
+        # 写旧快照，看门狗靠这个心跳识别卡死（见 ui/console_api.py 的 _watchdog）
+        self._tick_ts = 0.0
         self._last_key = ""
         self._restored_base = None  # 从快照恢复时的「歌名 + 歌手」身份，首拍用来核对是否同一首
         self._last_duration = 0
@@ -267,6 +327,8 @@ class PlayerState:
 
     # ---------- 公共接口 ----------
     def start(self):
+        # 启动时即记心跳：即使第一拍就卡在 UIA 调用上，tick_ts 也会随时间变旧
+        self._tick_ts = time.time()
         if self._audio is not None:
             self._audio.start()
         self._thread = threading.Thread(target=self._run_loop, daemon=True)
@@ -322,6 +384,7 @@ class PlayerState:
                 "lyric_status": self.lyric_status,
                 "lyric_error": self.lyric_error,
                 "audio_error": audio_error,
+                "tick_ts": getattr(self, "_tick_ts", 0.0),
             }
 
     # ---------- 后台循环 ----------
@@ -333,6 +396,10 @@ class PlayerState:
                     self._tick()
                 except Exception:
                     logger.exception("player tick error")
+                finally:
+                    # 无论成功还是抛异常，这一拍都已经返回，刷新心跳；卡死在 UIA
+                    # 调用里时这里不会执行，tick_ts 停住供看门狗重启 worker
+                    self._tick_ts = time.time()
                 # 首次连接成功前用更短间隔密集采样，让「先开播放器后开工具」时
                 # 能尽快建立连接；连上后恢复正常轮询间隔。
                 if not self.connected:
@@ -356,7 +423,7 @@ class PlayerState:
                 main_score = (self.PROC_HIT_SCORE + self.MAIN_WINDOW_BONUS
                               if self.player["title_source"] == "window"
                               else self.PROC_HIT_SCORE)
-                if win.Exists(0, 0):
+                if _is_window_alive(win):
                     if self._window_score(_get_proc_name(win.ProcessId),
                                           _get_window_text(win),
                                           win.Name) >= main_score:
@@ -370,10 +437,25 @@ class PlayerState:
         best = None
         best_score = -1
         try:
-            for w in auto.GetRootControl().GetChildren():
+            brand = self.player["brand"]
+            proc_keys = self.player["proc"]
+            for hwnd in _enum_top_windows():
                 try:
-                    score = self._window_score(_get_proc_name(w.ProcessId),
-                                               _get_window_text(w), w.Name)
+                    proc = _get_proc_name(_hwnd_process_id(hwnd))
+                    text = _hwnd_text(hwnd)
+                    # 先用纯 Win32 的进程名/标题粗筛：不碰 UIA 树遍历，也避免对
+                    # 无关窗口发 UIA 请求（无响应的 provider 会让调用永久阻塞）。
+                    if not any(k in proc.lower() for k in proc_keys) and (
+                            not brand or brand not in text):
+                        continue
+                    w = auto.ControlFromHandle(hwnd)
+                    if w is None:
+                        continue
+                    try:
+                        uia_name = w.Name
+                    except Exception:
+                        uia_name = ""
+                    score = self._window_score(proc, text, uia_name)
                     if score > best_score:
                         best, best_score = w, score
                 except Exception:
