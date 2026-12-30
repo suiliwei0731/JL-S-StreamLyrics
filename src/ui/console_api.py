@@ -538,7 +538,7 @@ class Api:
         script = os.path.join(UPDATE_DIR, "apply_update.cmd")
         lines = [
             "@echo off",
-            # 等本进程退出（ping 代替 timeout：脱离控制台后 timeout 不可用）
+            # 等本进程退出（ping 作延时：不依赖控制台输入）
             "ping -n 3 127.0.0.1 >nul",
             f'taskkill /F /IM "{APP_EXE_NAME}" >nul 2>&1',
             f'taskkill /F /IM "{OVERLAY_EXE_NAME}" >nul 2>&1',
@@ -550,9 +550,12 @@ class Api:
         ]
         with open(script, "w", encoding="mbcs", newline="\r\n") as f:
             f.write("\n".join(lines))
+        # 必须给 cmd 一个隐藏控制台（CREATE_NO_WINDOW），不能脱离控制台：
+        # DETACHED_PROCESS 下 cmd 无控制台，它每调一个控制台程序（ping/taskkill）
+        # 系统都会给子进程新分配一个窗口，更新时就会弹出黑框。
         subprocess.Popen(
             ["cmd", "/c", script],
-            creationflags=subprocess.DETACHED_PROCESS
+            creationflags=subprocess.CREATE_NO_WINDOW
             | subprocess.CREATE_NEW_PROCESS_GROUP,
             close_fds=True,
         )
