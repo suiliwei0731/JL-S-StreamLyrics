@@ -80,7 +80,7 @@
       "style": "怀旧",
       "tags": ["像素", "霓虹", "动感"],
       "uploaded_at": "2026.12.26 17:30",
-      "recommended": true
+      "recommended": false
     },
     "sleepless-monologue": {
       "name": "不眠独白",
@@ -171,6 +171,15 @@
       "tags": ["极光", "旋转", "星夜"],
       "uploaded_at": "2026.12.30 10:30",
       "recommended": false
+    },
+    "sui-hua-xin-qi": {
+      "name": "岁华新启",
+      "author": "SLW_0731",
+      "price": 0.0,
+      "style": "节日",
+      "tags": ["新春", "福灯", "红金"],
+      "uploaded_at": "2026.12.31 08:15",
+      "recommended": true
     }
   }
 }

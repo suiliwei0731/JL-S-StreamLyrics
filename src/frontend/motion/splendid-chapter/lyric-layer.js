@@ -22,7 +22,7 @@ const LyricLayer = (() => {
     stroke: { color: 'rgba(255,238,186,.5)', width: 1 },
     shadow: { color: 'rgba(104,5,9,.94)', dx: 4, dy: 4 },
     spark: { min: 2, max: 4, size: 2.3, rgb: '255,208,112', squash: .6 },
-    brush: 'gold-brush.png'
+    brush: 'gold-brush.webp'
   };
   let fontCss = S.font, assetBase = 'assets/', ctxDoc = document, brushImg = null, artPromise = null;
   const easeOut = x => 1 - Math.pow(1 - x, 3);

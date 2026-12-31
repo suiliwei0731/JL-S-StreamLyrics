@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """控制台 JS Api：配置读写、播放器切换、worker 看门狗、浮窗拉起。"""
+
 import atexit
 import json
 import logging
@@ -47,9 +48,7 @@ LAYOUT_MODES = {
 
 # 版本清单放在腾讯云 COS（公有读），格式：
 # {"version": "1.1.2", "url": "<安装包下载地址>", "size": <字节数>, "notes": "<更新说明>"}
-UPDATE_SOURCES = (
-    "https://jl-s-1432296263.cos.ap-guangzhou.myqcloud.com/version.json",
-)
+UPDATE_SOURCES = ("https://jl-s-1432296263.cos.ap-guangzhou.myqcloud.com/version.json",)
 
 # 新版本安装包下载目录，以及覆盖安装时先关掉的进程名（与 installer.nsi 一致）
 UPDATE_DIR = os.path.join(tempfile.gettempdir(), "JL-S-update")
@@ -108,9 +107,7 @@ class Api:
 
     def _load_config(self):
         # 配置读取与历史迁移统一收敛到 core.config，控制台与浮窗共用同一套规则
-        self.cfg, self._migrated = config.load_config(
-            player_ids={p["id"] for p in PLAYERS}
-        )
+        self.cfg, self._migrated = config.load_config(player_ids={p["id"] for p in PLAYERS})
 
     def _save_config(self):
         with self.lock:
@@ -148,9 +145,7 @@ class Api:
         out["player"] = cfg.get("player", "kugou")
         # 行型派生规则（信笺/双行 → 上下句固定 0）统一由 core.config 计算
         out = config.derive_display_state(out)
-        out["overlay_open"] = (
-            self._overlay_proc is not None and self._overlay_proc.poll() is None
-        )
+        out["overlay_open"] = self._overlay_proc is not None and self._overlay_proc.poll() is None
         out["version"] = VERSION
         # 控制台卡片清单来自同一份 effect.json 扫描结果，不再由前端硬编码
         out["motion_effects"] = self._motion_effects()
@@ -342,9 +337,7 @@ class Api:
             return "ok"
         try:
             if IS_FROZEN:
-                overlay_exe = os.path.join(
-                    os.path.dirname(sys.executable), "简流个性化歌词窗口.exe"
-                )
+                overlay_exe = os.path.join(os.path.dirname(sys.executable), "简流个性化歌词窗口.exe")
                 target = overlay_exe if os.path.exists(overlay_exe) else sys.executable
                 args = [target, "--overlay", str(os.getpid())]
             else:
@@ -555,8 +548,7 @@ class Api:
         # 系统都会给子进程新分配一个窗口，更新时就会弹出黑框。
         subprocess.Popen(
             ["cmd", "/c", script],
-            creationflags=subprocess.CREATE_NO_WINDOW
-            | subprocess.CREATE_NEW_PROCESS_GROUP,
+            creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP,
             close_fds=True,
         )
         logger.info("更新脚本已启动：%s", script)
@@ -601,9 +593,7 @@ class Api:
         try:
             import webview
 
-            picked = w.create_file_dialog(
-                webview.FileDialog.FOLDER, directory=custom_dir.ensure_dir()
-            )
+            picked = w.create_file_dialog(webview.FileDialog.FOLDER, directory=custom_dir.ensure_dir())
         except Exception:
             logger.exception("pick_lyrics_dir 失败")
             return self.get_lyrics_dir()
@@ -750,10 +740,7 @@ class Api:
                 stale = True
             else:
                 try:
-                    stale = (
-                        time.time() - os.path.getmtime(self.state_path)
-                        > self.STALE_TIMEOUT
-                    )
+                    stale = time.time() - os.path.getmtime(self.state_path) > self.STALE_TIMEOUT
                 except OSError:
                     # state.json 还不存在（首次启动或刚被清理）：按 worker 存活时长判断，
                     # 否则「进程活着但一直不产出快照」的情形永远检测不到
@@ -792,8 +779,7 @@ class Api:
                 if key != last_pos_key:
                     last_pos_key = key
                     pos_changed_at = time.monotonic()
-                frozen = (key is not None and not stale
-                          and time.monotonic() - pos_changed_at > self.FROZEN_TIMEOUT)
+                frozen = key is not None and not stale and time.monotonic() - pos_changed_at > self.FROZEN_TIMEOUT
             need_restart = stale or frozen or tick_stale
             if not need_restart:
                 backoff = 1.0
@@ -802,7 +788,10 @@ class Api:
                 continue
             logger.info(
                 "watchdog respawn needed (worker=%s, stale=%s, frozen=%s, tick_stale=%s)",
-                "None" if w is None else w.poll(), stale, frozen, tick_stale,
+                "None" if w is None else w.poll(),
+                stale,
+                frozen,
+                tick_stale,
             )
             self._spawn_worker()
             last_spawn = time.monotonic()

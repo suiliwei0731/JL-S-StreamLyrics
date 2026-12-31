@@ -9,7 +9,7 @@ window.CB_LAYOUT = {
   {
    "id": "背景 · 漂浮金尘",
    "visible": true,
-   "src": "assets/layer-01.png",
+   "src": "assets/layer-01.webp",
    "motion": {
     "type": "none"
    },
@@ -42,7 +42,7 @@ window.CB_LAYOUT = {
   {
    "id": "图层 4 拷贝",
    "visible": true,
-   "src": "assets/layer-02.png",
+   "src": "assets/layer-02.webp",
    "motion": {
     "type": "none"
    },
@@ -53,7 +53,7 @@ window.CB_LAYOUT = {
   {
    "id": "黑色金色丝带 (5) 拷贝 2",
    "visible": true,
-   "src": "assets/layer-03.png",
+   "src": "assets/layer-03.webp",
    "motion": {
     "type": "ribbon",
     "rig": {
@@ -247,7 +247,7 @@ window.CB_LAYOUT = {
   {
    "id": "图层 5",
    "visible": true,
-   "src": "assets/layer-04.png",
+   "src": "assets/layer-04.webp",
    "motion": {
     "type": "ribbon",
     "rig": {
@@ -517,7 +517,7 @@ window.CB_LAYOUT = {
   {
    "id": "黑色金色丝带 (3)",
    "visible": true,
-   "src": "assets/layer-05.png",
+   "src": "assets/layer-05.webp",
    "motion": {
     "type": "ribbon",
     "rig": {
@@ -694,7 +694,7 @@ window.CB_LAYOUT = {
   {
    "id": "黑色金色丝带 (3) 拷贝",
    "visible": true,
-   "src": "assets/layer-06.png",
+   "src": "assets/layer-06.webp",
    "motion": {
     "type": "none"
    },
@@ -705,7 +705,7 @@ window.CB_LAYOUT = {
   {
    "id": "黑色金色丝带 (3) 拷贝 2",
    "visible": true,
-   "src": "assets/layer-07.png",
+   "src": "assets/layer-07.webp",
    "motion": {
     "type": "none"
    },
@@ -716,7 +716,7 @@ window.CB_LAYOUT = {
   {
    "id": "黑色金色丝带 (4)",
    "visible": true,
-   "src": "assets/layer-08.png",
+   "src": "assets/layer-08.webp",
    "motion": {
     "type": "none"
    },
@@ -727,7 +727,7 @@ window.CB_LAYOUT = {
   {
    "id": "黑色金色丝带 (2)",
    "visible": true,
-   "src": "assets/layer-09.png",
+   "src": "assets/layer-09.webp",
    "motion": {
     "type": "none",
     "rig": {
@@ -1105,7 +1105,7 @@ window.CB_LAYOUT = {
   {
    "id": "图层 4",
    "visible": true,
-   "src": "assets/layer-10.png",
+   "src": "assets/layer-10.webp",
    "motion": {
     "type": "none"
    },
@@ -1116,7 +1116,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 01",
    "visible": true,
-   "src": "assets/layer-11.png",
+   "src": "assets/layer-11.webp",
    "motion": {
     "type": "float"
    },
@@ -1127,7 +1127,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 01",
    "visible": true,
-   "src": "assets/layer-12.png",
+   "src": "assets/layer-12.webp",
    "motion": {
     "type": "float"
    },
@@ -1138,7 +1138,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 02",
    "visible": true,
-   "src": "assets/layer-13.png",
+   "src": "assets/layer-13.webp",
    "motion": {
     "type": "float"
    },
@@ -1149,7 +1149,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 02",
    "visible": true,
-   "src": "assets/layer-14.png",
+   "src": "assets/layer-14.webp",
    "motion": {
     "type": "float"
    },
@@ -1160,7 +1160,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 03",
    "visible": true,
-   "src": "assets/layer-15.png",
+   "src": "assets/layer-15.webp",
    "motion": {
     "type": "float"
    },
@@ -1171,7 +1171,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 03",
    "visible": true,
-   "src": "assets/layer-16.png",
+   "src": "assets/layer-16.webp",
    "motion": {
     "type": "float"
    },
@@ -1182,7 +1182,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 04",
    "visible": true,
-   "src": "assets/layer-17.png",
+   "src": "assets/layer-17.webp",
    "motion": {
     "type": "float"
    },
@@ -1193,7 +1193,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 04",
    "visible": true,
-   "src": "assets/layer-18.png",
+   "src": "assets/layer-18.webp",
    "motion": {
     "type": "float"
    },
@@ -1204,7 +1204,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 05",
    "visible": true,
-   "src": "assets/layer-19.png",
+   "src": "assets/layer-19.webp",
    "motion": {
     "type": "float"
    },
@@ -1215,7 +1215,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 05",
    "visible": true,
-   "src": "assets/layer-20.png",
+   "src": "assets/layer-20.webp",
    "motion": {
     "type": "float"
    },
@@ -1226,7 +1226,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 06",
    "visible": true,
-   "src": "assets/layer-21.png",
+   "src": "assets/layer-21.webp",
    "motion": {
     "type": "float"
    },
@@ -1237,7 +1237,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 06",
    "visible": true,
-   "src": "assets/layer-22.png",
+   "src": "assets/layer-22.webp",
    "motion": {
     "type": "float"
    },
@@ -1248,7 +1248,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 07",
    "visible": true,
-   "src": "assets/layer-23.png",
+   "src": "assets/layer-23.webp",
    "motion": {
     "type": "float"
    },
@@ -1259,7 +1259,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 07",
    "visible": true,
-   "src": "assets/layer-24.png",
+   "src": "assets/layer-24.webp",
    "motion": {
     "type": "float"
    },
@@ -1270,7 +1270,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 08",
    "visible": true,
-   "src": "assets/layer-25.png",
+   "src": "assets/layer-25.webp",
    "motion": {
     "type": "float"
    },
@@ -1281,7 +1281,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 08",
    "visible": true,
-   "src": "assets/layer-26.png",
+   "src": "assets/layer-26.webp",
    "motion": {
     "type": "float"
    },
@@ -1292,7 +1292,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 09",
    "visible": true,
-   "src": "assets/layer-27.png",
+   "src": "assets/layer-27.webp",
    "motion": {
     "type": "float"
    },
@@ -1303,7 +1303,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 09",
    "visible": true,
-   "src": "assets/layer-28.png",
+   "src": "assets/layer-28.webp",
    "motion": {
     "type": "float"
    },
@@ -1314,7 +1314,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 10",
    "visible": true,
-   "src": "assets/layer-29.png",
+   "src": "assets/layer-29.webp",
    "motion": {
     "type": "float"
    },
@@ -1325,7 +1325,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 10",
    "visible": true,
-   "src": "assets/layer-30.png",
+   "src": "assets/layer-30.webp",
    "motion": {
     "type": "float"
    },
@@ -1336,7 +1336,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 11",
    "visible": true,
-   "src": "assets/layer-31.png",
+   "src": "assets/layer-31.webp",
    "motion": {
     "type": "float"
    },
@@ -1347,7 +1347,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 11",
    "visible": true,
-   "src": "assets/layer-32.png",
+   "src": "assets/layer-32.webp",
    "motion": {
     "type": "float"
    },
@@ -1358,7 +1358,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · 装饰音符 · 高音谱号",
    "visible": true,
-   "src": "assets/layer-33.png",
+   "src": "assets/layer-33.webp",
    "motion": {
     "type": "float"
    },
@@ -1369,7 +1369,7 @@ window.CB_LAYOUT = {
   {
    "id": "装饰音符 · 高音谱号",
    "visible": true,
-   "src": "assets/layer-34.png",
+   "src": "assets/layer-34.webp",
    "motion": {
     "type": "float"
    },
@@ -1391,7 +1391,7 @@ window.CB_LAYOUT = {
   {
    "id": "金线 · 话筒回旋",
    "visible": true,
-   "src": "assets/layer-35.png",
+   "src": "assets/layer-35.webp",
    "motion": {
     "type": "none"
    },
@@ -1402,7 +1402,7 @@ window.CB_LAYOUT = {
   {
    "id": "强光 · 话筒金屑",
    "visible": true,
-   "src": "assets/layer-36.png",
+   "src": "assets/layer-36.webp",
    "motion": {
     "type": "none"
    },
@@ -1413,7 +1413,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · headphones",
    "visible": true,
-   "src": "assets/layer-37.png",
+   "src": "assets/layer-37.webp",
    "motion": {
     "type": "float"
    },
@@ -1424,7 +1424,7 @@ window.CB_LAYOUT = {
   {
    "id": "headphones",
    "visible": true,
-   "src": "assets/layer-38.png",
+   "src": "assets/layer-38.webp",
    "motion": {
     "type": "pulse"
    },
@@ -1435,7 +1435,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · mic",
    "visible": true,
-   "src": "assets/layer-39.png",
+   "src": "assets/layer-39.webp",
    "motion": {
     "type": "float"
    },
@@ -1446,7 +1446,7 @@ window.CB_LAYOUT = {
   {
    "id": "麦克风环光 · 后弧",
    "visible": true,
-   "src": "assets/layer-40.png",
+   "src": "assets/layer-40.webp",
    "motion": {
     "type": "float"
    },
@@ -1457,7 +1457,7 @@ window.CB_LAYOUT = {
   {
    "id": "mic",
    "visible": true,
-   "src": "assets/layer-41.png",
+   "src": "assets/layer-41.webp",
    "motion": {
     "type": "pulse"
    },
@@ -1468,7 +1468,7 @@ window.CB_LAYOUT = {
   {
    "id": "麦克风环光 · 前弧",
    "visible": true,
-   "src": "assets/layer-42.png",
+   "src": "assets/layer-42.webp",
    "motion": {
     "type": "float"
    },
@@ -1479,7 +1479,7 @@ window.CB_LAYOUT = {
   {
    "id": "强光 · 唱片与耳机追光",
    "visible": true,
-   "src": "assets/layer-43.png",
+   "src": "assets/layer-43.webp",
    "motion": {
     "type": "none"
    },
@@ -1490,7 +1490,7 @@ window.CB_LAYOUT = {
   {
    "id": "金色背光 · vinyl",
    "visible": true,
-   "src": "assets/layer-44.png",
+   "src": "assets/layer-44.webp",
    "motion": {
     "type": "pulse"
    },
@@ -1501,7 +1501,7 @@ window.CB_LAYOUT = {
   {
    "id": "vinyl",
    "visible": true,
-   "src": "assets/layer-45.png",
+   "src": "assets/layer-45.webp",
    "motion": {
     "type": "pulse"
    },
@@ -1512,7 +1512,7 @@ window.CB_LAYOUT = {
   {
    "id": "金线 · 唱片环光",
    "visible": true,
-   "src": "assets/layer-46.png",
+   "src": "assets/layer-46.webp",
    "motion": {
     "type": "none"
    },

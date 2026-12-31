@@ -41,7 +41,7 @@ window.CB_LAYOUT = {
   },
   {
    "id": "众图网www.ztupic.com",
-   "src": "assets/ripple.png",
+   "src": "assets/ripple.webp",
    "x": -0.0199,
    "y": 0.0923,
    "w": 1.0446,
@@ -63,7 +63,7 @@ window.CB_LAYOUT = {
   },
   {
    "id": "图层 1",
-   "src": "assets/mountain.png",
+   "src": "assets/mountain.webp",
    "x": -0.0119,
    "y": 0.137,
    "w": 0.3999,
@@ -85,7 +85,7 @@ window.CB_LAYOUT = {
   },
   {
    "id": "图层 2 拷贝",
-   "src": "assets/layer-05.png",
+   "src": "assets/layer-05.webp",
    "x": -0.0049,
    "y": 0.4461,
    "w": 0.6326,
@@ -107,7 +107,7 @@ window.CB_LAYOUT = {
   },
   {
    "id": "图层 2",
-   "src": "assets/layer-06.png",
+   "src": "assets/layer-06.webp",
    "x": 0.3277,
    "y": 0.471,
    "w": 0.7035,
@@ -129,7 +129,7 @@ window.CB_LAYOUT = {
   },
   {
    "id": "1 拷贝",
-   "src": "assets/layer-07.png",
+   "src": "assets/layer-07.webp",
    "x": -0.0064,
    "y": 0.2241,
    "w": 0.8444,
@@ -393,7 +393,7 @@ window.CB_LAYOUT = {
   },
   {
    "id": "13",
-   "src": "assets/silk.png",
+   "src": "assets/silk.webp",
    "x": 0.1389,
    "y": 0.32,
    "w": 0.8664,
@@ -837,7 +837,7 @@ window.CB_LAYOUT = {
   },
   {
    "id": "五角星星PNG免抠素材 (4)",
-   "src": "assets/stars.png",
+   "src": "assets/stars.webp",
    "x": 0.046,
    "y": 0.4745,
    "w": 0.299,

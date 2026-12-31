@@ -23,7 +23,7 @@ const LyricLayer = (() => {
     stroke: { color: 'rgba(255,238,186,.5)', width: 1 },
     shadow: { color: 'rgba(104,5,9,.94)', dx: 4, dy: 4 },
     spark: { min: 2, max: 4, size: 2.3, rgb: '255,208,112', squash: .6 },
-    brush: 'gold-brush.png'
+    brush: 'gold-brush.webp'
   };
   // 黑金 DJ：字体 112-上首壹方体，不倾斜、首字与其余同号。一句最多 12 字，按每行 6 字排两行、
   // 两行左右错开两个字；多出来的字在进来之前已拆成后续的句子。入场都从唱片中心出发：
