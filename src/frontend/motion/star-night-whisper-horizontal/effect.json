@@ -1,0 +1,9 @@
+{
+  "id": "star-night-whisper-horizontal",
+  "api": 1,
+  "size": [700, 315],
+  "entry": "index.html",
+  "lineFeed": "current",
+  "splitPer": 11,
+  "params": {}
+}

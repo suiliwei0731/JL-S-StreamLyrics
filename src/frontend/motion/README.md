@@ -85,7 +85,7 @@ motion/
 表里没有该皮肤条目或字段时按默认值处理（`name` 回退皮肤 id），单个字段写错只回退该字段默认值并记日志，
 不丢整条、不影响皮肤加载。前端不直接读取这两份文件，展示字段由 `console_api.get_state().motion_effects` 下发。
 
-当前二十套皮肤配置（写入各自 `effect.json`）：
+当前皮肤配置（写入各自 `effect.json`）：
 
 | id | size | lineFeed | splitPer |
 | --- | --- | --- | ---: |
@@ -109,6 +109,9 @@ motion/
 | haze-focus | [1080, 300] | current | 13 |
 | rotate-squares | [672, 378] | current | 8 |
 | sui-hua-xin-qi | [284, 868] | current | 11 |
+| sui-hua-xin-qi-horizontal | [630, 336] | current | 11 |
+| star-night-whisper | [199, 686] | current | 11 |
+| star-night-whisper-horizontal | [700, 315] | current | 11 |
 
 `black-gold-dj` 的 `perRow: 6` 是双行排版参数，不是拆句参数。
 

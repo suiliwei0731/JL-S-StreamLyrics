@@ -173,13 +173,40 @@
       "recommended": false
     },
     "sui-hua-xin-qi": {
-      "name": "岁华新启",
+      "name": "岁华新启-竖版",
       "author": "SLW_0731",
       "price": 0.0,
       "style": "节日",
       "tags": ["新春", "福灯", "红金"],
       "uploaded_at": "2026.12.31 08:15",
       "recommended": true
+    },
+    "sui-hua-xin-qi-horizontal": {
+      "name": "岁华新启-横版",
+      "author": "SLW_0731",
+      "price": 0.0,
+      "style": "节日",
+      "tags": ["新春", "福灯", "红金"],
+      "uploaded_at": "2027.01.01 20:10",
+      "recommended": false
+    },
+    "star-night-whisper": {
+      "name": "星垂夜语-竖版",
+      "author": "SLW_0731",
+      "price": 0.0,
+      "style": "情感",
+      "tags": ["星空", "竖排", "冷白"],
+      "uploaded_at": "2027.01.01 18:37",
+      "recommended": false
+    },
+    "star-night-whisper-horizontal": {
+      "name": "星垂夜语-横版",
+      "author": "SLW_0731",
+      "price": 0.0,
+      "style": "情感",
+      "tags": ["星空", "横排", "冷白"],
+      "uploaded_at": "2027.01.01 19:13",
+      "recommended": false
     }
   }
 }
