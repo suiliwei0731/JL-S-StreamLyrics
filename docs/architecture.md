@@ -32,7 +32,10 @@ UIA/COM 调用只放在 worker 进程，避免系统调用阻塞控制台。看�
 | `src/app.py` | 程序入口、控制台/浮窗/worker 模式分派 |
 | `src/app_paths.py` | 只读资源路径、用户数据路径、旧数据目录迁移 |
 | `src/_version.py` | 应用、项目元数据与安装包的版本号单一来源 |
-| `src/core/config.py` | 配置默认值、字段校验、历史迁移、行型派生规则、`effect.json` 页面配置扫描与 `catalog.json` 展示元数据合并校验 |
+| `src/core/config.py` | 配置默认值、字段校验、历史迁移、行型派生规则、已安装皮肤的数字 `skin_id` 与 `effect.json` 页面配置校验 |
+| `src/core/service_api.py` | WordPress 业务 API 客户端：激活、同步、目录、皮肤下载和事件提交 |
+| `src/licensing/` | DPAPI 凭据、设备指纹、离线权益、激活/同步状态机和有界事件队列 |
+| `src/skins/` | 应用时下载、ZIP 安全校验、按数据库 ID 版本化安装、两套兜底和本地更新状态 |
 | `src/core/ipc.py` | JSON 读取与“临时文件 + fsync + os.replace”原子写 |
 | `src/core/logging_setup.py` | 控制台、浮窗、worker 日志配置与轮转 |
 | `src/players.py` | 酷狗、网易云、QQ 音乐、汽水音乐、酷我、全民K歌的注册表与播放器差异配置（进度 / 歌词线路按这里的字段决定） |
@@ -50,7 +53,7 @@ UIA/COM 调用只放在 worker 进程，避免系统调用阻塞控制台。看�
 | `src/ui/screen_pick.py` | 屏幕取色（全屏透明取色层 + 十字光标 + GDI GetPixel），供取色器吸管使用 |
 | `src/ui/overlay_api.py` | 浮窗状态聚合、鼠标模式、窗口尺寸调整、按 `layout_zone` / 动效切换页面 |
 | `src/ui/window.py` | pywebview/Win32 窗口辅助 |
-| `src/frontend/` | 页面 HTML、页面专属 CSS/JS、最小共用资源和图标；`motion/<特效>/` 是各动效自成一体的独立页面 |
+| `src/frontend/` | 页面 HTML、CSS/JS、唯一 SDK/vendor 和两套兜底 ZIP；不再携带 19 套解压后的皮肤源码 |
 
 控制台当前不渲染歌词预览；真实歌词渲染只在浮窗页面。`frontend/css/shared.css` 和 `frontend/js/shared.js` 只保存两页真正共用的内容，页面特有的 `livePos`、主题变量和渲染逻辑不强行合并。
 
@@ -60,15 +63,11 @@ UIA/COM 调用只放在 worker 进程，避免系统调用阻塞控制台。看�
 （或 `about:blank` 等值）时才以窗口 URL 的公共目录为根起本地 HTTP 服务，那种情况下 `../` 越界相对路径会 404；
 当前项目未使用该路径，旧「目录必须完全自包含」的约束不再适用。
 
-动效页里公共能力（宿主数据、拆句、播放时钟、生命周期、窗口拖动）由唯一 SDK
-`frontend/motion/sdk/jl-sdk.js` 提供，每套皮肤保留自己的 `effect.json`（只写页面/接口配置）、`index.html`、`skin.js` 与原有资源；
-展示元数据（名称/作者/价格/风格/标签/时间/热门）只存在 `frontend/motion/catalog.json`，effect.json 不写这些字段（写了会被忽略并记 warning）。
-接口契约见 `frontend/motion/README.md`。
+动效页公共能力由唯一 SDK `src/frontend/motion/sdk/jl-sdk.js` 提供。客户端业务只使用后端数据库数字 `skin_id`；`effect.json` 只写 `api/size/entry/lineFeed/splitPer/params`，不含 `id`、名称、价格或分类。展示元数据、权限和摘要由服务端目录下发。
 
-皮肤配置不再硬编码：`core/config.py` 动态扫描各皮肤目录的 `effect.json`（稳定排序、`(id, mtime)` 缓存、
-校验跳过与默认回退），`FIELD_RULES["motion_effect"]` 的枚举随扫描结果生成；
-`overlay_api.get_state()` 用 `motion` 只下发当前皮肤配置（运行数据仍在顶层字段），
-`console_api.get_state()` 用 `motion_effects` 下发卡片清单，控制台卡片由前端按接口生成。
+19 套维护源位于 `frontend/skins-src/<skin_id>/`，不随安装包发布。客户端安装包只带数据库 ID 11“星弦漫天”和 ID 19“素色信笺”的精确兜底 ZIP；启动时校验并安装到用户数据目录。其他皮肤仅在用户点击应用时下载，已安装皮肤再次应用时按摘要检查更新。安装后目录结构为 `skins/releases/<skin_id>/<sha256>/motion/<skin_id>/`，同级 `sdk/` 与 `vendor/` 由宿主提供。
+
+`core/config.py` 从 `skins/installed.json` 读取已安装版本和 `effect.json`，`FIELD_RULES["motion_effect"]` 只接受当前已安装的数字 ID；`overlay_api.get_state()` 下发当前配置，浮窗用绝对 `file://` 路径加载用户目录版本。
 各皮肤的旧 `bridge.js` 已删除，取句、时钟、轮询、拖动全部收口到 SDK。
 
 ## 3. 文件 IPC
@@ -86,6 +85,11 @@ UIA/COM 调用只放在 worker 进程，避免系统调用阻塞控制台。看�
 | `cmd.json` | 控制台 | worker | 带 `seq` 的命令，例如重新搜索歌词。worker 只认更大的序号，不删除文件 |
 | `cache/` | 歌词提供器 | 歌词提供器 | 歌词磁盘缓存 |
 | `lyrics/` | 用户 / 控制台 | 歌词提供器 | 自定义歌词目录（`local_lyric_dir` 可指向别处），所有播放器共用 |
+| `licensing/credential.json`、`pending.json`、`entitlement.json` | 控制台授权服务 | 控制台授权服务 | Windows DPAPI 保护的设备凭据、待重试激活和离线权益快照 |
+| `licensing/events.json` | 控制台事件队列 | 控制台上报线程 | 最多 500 条、7 天内的 `app_started` / `skin_applied` 离线队列；不上报歌词或音频 |
+| `skins/installed.json`、`catalog.json` | 控制台皮肤服务 | 控制台、浮窗 | 按数字 `skin_id` 记录已安装摘要；缓存服务端目录 |
+| `skins/releases/<skin_id>/<sha256>/` | 皮肤安装器 | 浮窗 | 不可变皮肤版本及宿主复制的 sdk/vendor |
+| `skins/staging/`、`downloads/` | 皮肤安装器 | 皮肤安装器 | 下载和校验临时目录，校验成功原子转入 releases |
 | `*.log` | 各进程 | 维护人员 | 运行与异常证据 |
 
 所有 JSON 写盘必须经过 `core.ipc.atomic_write_json`，读取失败时调用方沿用最后一次有效快照，避免配置或歌词闪烁。新增配置字段必须同时更新 `DEFAULTS`、`FIELD_RULES`、读取端和保存端。
@@ -121,3 +125,5 @@ UIA/COM 调用只放在 worker 进程，避免系统调用阻塞控制台。看�
 - 版本号唯一来源是 `src/_version.py`；程序显示与 `pyproject.toml` 动态元数据都读取它。
 - 安装包与自动更新由维护者在本地发版工具中构建上传，构建 / 发布脚本不随仓库分发。
 - 打包时会把 `src/frontend/` 整目录收集进程序资源目录，新增皮肤与资源无需改构建脚本。
+- 普通新增皮肤进入 `skins-src/<数据库 skin_id>/`，由后台 `import-skins` 打包入库，不再随客户端安装包分发。
+- 两套兜底必须用后台 `export-fallbacks` 从数据库当前包直接生成，确保数字 ID、摘要、大小和 ZIP 字节一致。

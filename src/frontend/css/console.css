@@ -843,6 +843,100 @@
     letter-spacing: 4px;
   }
 
+  /* 在线皮肤状态：下载失败允许重试，处理中禁止重复点击 */
+  .fx-card.is-locked { cursor: pointer; }
+  .fx-card.is-busy { cursor: default; }
+  .fx-card.is-locked .fx-shot,
+  .fx-card.is-busy .fx-shot { opacity: .42; }
+  .fx-card.is-locked .fx-name,
+  .fx-card.is-busy .fx-name { color: var(--text-3); }
+  .fx-card.is-locked:hover,
+  .fx-card.is-busy:hover { border-color: rgba(255, 255, 255, .12); }
+  .fx-state {
+    min-height: 18px;
+    padding: 0 8px 6px;
+    color: var(--text-3);
+    font-size: 10.5px;
+    line-height: 1.35;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fx-state.is-error { color: var(--bad); }
+  .fx-state.is-progress { color: var(--accent-hi); }
+  .fx-state.is-update { color: var(--warn); }
+
+  /* 许可证：关于页直接复用设置行；付费皮肤拦截时以同一组行放入弹层 */
+  .license-view [hidden] { display: none !important; }
+  .license-view--page { width: 100%; }
+  .license-dialog-head { margin-bottom: 14px; }
+  .license-dialog-head h2 { color: var(--text); font-size: 20px; line-height: 1.25; }
+  .license-dialog-head p {
+    max-width: 610px;
+    margin-top: 6px;
+    color: var(--warn);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .license-view--dialog .license-rows {
+    margin-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, .06);
+  }
+  .license-state-value { color: var(--text); font-size: 12.5px; }
+  .license-state-value.is-active { color: var(--ok); }
+  .license-state-value.is-warn { color: var(--warn); }
+  .license-state-value.is-bad { color: var(--bad); }
+  .license-code-controls { gap: 8px; }
+  .license-code-controls input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 8px;
+    outline: 0;
+    background: rgba(0, 0, 0, .2);
+    color: var(--text);
+    font: 12.5px/1 var(--font-mono);
+    letter-spacing: .55px;
+    user-select: text;
+  }
+  .license-code-controls input:focus { border-color: var(--accent-hi); box-shadow: 0 0 0 2px rgba(10, 132, 255, .18); }
+  .license-code-controls input::placeholder { color: var(--text-3); }
+  .license-code-controls .btn.pri { flex: none; }
+  .license-error {
+    min-height: 20px;
+    margin: 0 0 8px 122px;
+    color: var(--bad);
+    font-size: 11.5px;
+    visibility: hidden;
+  }
+  .license-view--dialog .license-error { margin-left: 0; }
+  .license-error.is-visible { visibility: visible; }
+  .license-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: 28px;
+    background: rgba(3, 6, 12, .68);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .license-modal[hidden] { display: none; }
+  .license-modal-card {
+    width: min(680px, calc(100vw - 56px));
+    max-height: calc(100vh - 56px);
+    overflow-y: auto;
+    padding: 22px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 15px;
+    background: #171b27;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+
   .sw {
     position: relative;
     width: 40px;
@@ -1231,6 +1325,9 @@
     font-size: 12.5px;
     font-variant-numeric: tabular-nums;
   }
+  [data-license-number] { cursor: pointer; user-select: none; }
+  [data-copy-result] { color: var(--text-2); font-size: 12px; }
+  [data-copy-result]:empty { display: none; }
   .about-platform { color: var(--text-2); font-size: 12.5px; }
 
   /* ── 关于：活动广告位（多图自动轮播） ───────────────── */

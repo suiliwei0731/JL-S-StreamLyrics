@@ -413,6 +413,13 @@
               <span class="unit">开启后浮窗始终盖在其他窗口之上</span>
             </div>
           </div>
+          <div class="row">
+            <label>匿名统计</label>
+            <div class="ctl">
+              <button class="sw" id="analyticsSwitch" type="button" role="switch" aria-checked="true" aria-label="匿名统计"></button>
+              <span class="unit">仅上报程序启动与成功应用皮肤，不采集歌词、音频或屏幕。</span>
+            </div>
+          </div>
         </div>
 
         <p class="page-tip" role="note" data-motion-tip hidden>
@@ -432,6 +439,7 @@
         </div>
 
         <div class="group">
+          <div data-license-page-host></div>
           <div class="row">
             <label>版本号</label>
             <div class="ctl">
@@ -554,7 +562,14 @@
   </div>
 </div>
 
+<div class="license-modal" id="licenseModal" hidden>
+  <div class="license-modal-card" role="dialog" aria-modal="true" aria-labelledby="license-dialog-title">
+    <div data-license-dialog-host></div>
+  </div>
+</div>
+
 <script src="js/shared.js"></script>
+<script src="js/license-view.js"></script>
 <script src="js/console.js"></script>
 </body>
 </html>

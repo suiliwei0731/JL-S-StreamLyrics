@@ -17,6 +17,7 @@ IS_FROZEN = bool(getattr(sys, "frozen", False))
 # 打包后资源解压目录；源码运行时为当前文件所在目录
 BUNDLE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 FRONTEND_DIR = os.path.join(BUNDLE_DIR, "frontend")
+BUNDLED_SKINS_DIR = os.path.join(FRONTEND_DIR, "bundled-skins")
 
 APP_NAME = "TiktokLiveBroadcast-PersonalizedLyricsTool"
 EDITION = "Standard"
@@ -37,6 +38,19 @@ OVERLAY_LOG = os.path.join(DATA_DIR, "overlay.err.log")
 CACHE_DIR = os.path.join(DATA_DIR, "cache")
 # 自定义歌词目录默认位置（config.local_lyric_dir 为空时用它）
 LYRIC_DIR = os.path.join(DATA_DIR, "lyrics")
+LICENSING_DIR = os.path.join(DATA_DIR, "licensing")
+CREDENTIAL_PATH = os.path.join(LICENSING_DIR, "credential.json")
+PENDING_CREDENTIAL_PATH = os.path.join(LICENSING_DIR, "pending.json")
+ENTITLEMENT_PATH = os.path.join(LICENSING_DIR, "entitlement.json")
+EVENTS_PATH = os.path.join(LICENSING_DIR, "events.json")
+INSTALL_IDENTITY_PATH = os.path.join(LICENSING_DIR, "install.json")
+SKINS_DIR = os.path.join(DATA_DIR, "skins")
+SKIN_CATALOG_PATH = os.path.join(SKINS_DIR, "catalog.json")
+SKIN_INSTALLED_PATH = os.path.join(SKINS_DIR, "installed.json")
+SKIN_DOWNLOADS_DIR = os.path.join(SKINS_DIR, "downloads")
+SKIN_STAGING_DIR = os.path.join(SKINS_DIR, "staging")
+SKIN_RELEASES_DIR = os.path.join(SKINS_DIR, "releases")
+SKIN_PREVIEWS_DIR = os.path.join(SKINS_DIR, "previews")
 
 
 def _migrate_legacy_data():
@@ -66,3 +80,15 @@ try:
     os.makedirs(DATA_DIR, exist_ok=True)
 except OSError:
     pass
+for _runtime_dir in (
+    LICENSING_DIR,
+    SKINS_DIR,
+    SKIN_DOWNLOADS_DIR,
+    SKIN_STAGING_DIR,
+    SKIN_RELEASES_DIR,
+    SKIN_PREVIEWS_DIR,
+):
+    try:
+        os.makedirs(_runtime_dir, exist_ok=True)
+    except OSError:
+        pass

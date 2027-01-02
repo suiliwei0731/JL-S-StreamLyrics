@@ -168,7 +168,8 @@ def run_overlay(parent_pid=None):
     api._tm_applied = topmost
     api._page_applied = page
     api._last_w, api._last_h = size
-    url = Path(os.path.join(FRONTEND_DIR, *page.split("/"))).as_uri()
+    page_path = Path(page) if os.path.isabs(page) else Path(FRONTEND_DIR, *page.split("/"))
+    url = page_path.as_uri()
 
     win = webview.create_window(
         "简流个性化歌词窗口",

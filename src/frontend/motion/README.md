@@ -1,5 +1,9 @@
 # 动效页（`src/frontend/motion/`）
 
+> **当前交付口径**
+>
+> 数据库数字 `skin_id` 是唯一客户端皮肤身份。`effect.json` 不再写 `id`、名称、作者、价格、风格或推荐字段；展示与权限从 WordPress 目录读取。唯一 SDK 仍由 `sdk/jl-sdk.js` 提供。普通皮肤源在 `frontend/skins-src/<skin_id>/`，安装包只携带 ID 11 与 19 的兜底 ZIP；运行时从用户数据目录的 `skins/releases/<skin_id>/<sha256>/motion/` 加载，并由宿主提供同级 `sdk/`、`vendor/`。下方提到 `catalog.json`、字符串皮肤 ID 或 `src/frontend/motion/<id>` 的旧说明已被当前实现取代。
+
 > **本文件是 SDK / 皮肤接口契约定稿**（字段、时钟规则、THEME 契约、验证工具）。
 > **新增或维护皮肤的开发流程、必须/禁止项与验收标准以 [`docs/skin-development.md`](../../../docs/skin-development.md) 为准**，
 > 该文件是唯一对外标准，同时面向 AI 协作工具与社区开发者；两者内容不一致时以契约定稿与实际实现为准并先提出修订。

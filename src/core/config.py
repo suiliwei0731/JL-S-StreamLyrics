@@ -8,21 +8,40 @@
 - clamp：按字段规则规范化单个值（供 setter 调用）
 - rows_locked / derive_display_state：行型派生规则的唯一实现，
   控制台与浮窗的 get_state 都必须经过这里，保证两边显示规则一致
-- motion_specs：从 frontend/motion/<id>/effect.json 动态扫描皮肤的页面/接口配置（(id, mtime) 缓存），
-  是皮肤 ID / 尺寸 / 拆句 / 入口的唯一来源；控制台卡片的展示元数据（名称/作者/价格/风格/
-  标签/发布时间/推荐位）只来自 frontend/motion/catalog.json，按 (路径, mtime) 缓存，
-  effect.json 不承载展示元数据（写了会被忽略并记 warning），表里未登记的皮肤按默认值处理
+- motion_specs：从用户数据目录已安装版本清单读取数据库 skin_id 的页面/接口配置，
+  effect.json 只保留 SDK 页面参数，不再携带业务身份或展示元数据。
 """
 import json
 import logging
 import os
 import re
-from datetime import datetime
 
-from app_paths import BUNDLE_DIR, CONFIG_PATH, FRONTEND_DIR
+from app_paths import (
+    BUNDLE_DIR,
+    BUNDLED_SKINS_DIR,
+    CONFIG_PATH,
+    SKIN_INSTALLED_PATH,
+    SKIN_RELEASES_DIR,
+)
 from core import ipc
 
 logger = logging.getLogger("core.config")
+
+
+def _bundled_default_skin_id():
+    manifest = ipc.read_json(os.path.join(BUNDLED_SKINS_DIR, "manifest.json"), {})
+    skins = manifest.get("skins") if isinstance(manifest, dict) else None
+    if isinstance(skins, list) and skins and isinstance(skins[0], dict):
+        try:
+            value = int(skins[0].get("skin_id"))
+            if value > 0:
+                return str(value)
+        except (TypeError, ValueError):
+            pass
+    return "11"
+
+
+DEFAULT_MOTION_EFFECT = _bundled_default_skin_id()
 
 DEFAULTS = {
     "player": "kugou",
@@ -55,177 +74,48 @@ DEFAULTS = {
     # 布局页的模式与动效选择：基础模式用上面的 lyric_mode/align/letter_rows 记录，
     # 动效模式记在 motion_effect，两边互不覆盖
     "layout_zone": "basic",
-    "motion_effect": "star-strings",
+    "motion_effect": DEFAULT_MOTION_EFFECT,
     "local_lyric_dir": "",
     "skipped_version": "",
+    "analytics_enabled": True,
 }
 
-# 动效皮肤配置：页面/接口配置的唯一声明来源是每套皮肤目录里的 effect.json，由 motion_specs() 动态扫描。
-# 内部结构至少含 id / name / page / size / entry / lineFeed / splitPer / params / api。
-# 缓存键 (id, mtime)：mtime 变化即重新读取并校验；扫描顺序按目录名排序，保证稳定。
-# 控制台卡片展示元数据（name/author/price/style/tags/uploaded_at/recommended）只在
-# MOTION_DIR/catalog.json（随 frontend 整目录打包），改表即改线上展示；effect.json 只写页面/接口配置。
-MOTION_DIR = os.path.join(FRONTEND_DIR, "motion")
-MOTION_CATALOG_NAME = "catalog.json"
-DEFAULT_MOTION_EFFECT = "star-strings"
-# 展示元数据字段：只允许写在 catalog.json，effect.json 里出现会被忽略并记 warning
+# effect.json 只声明 SDK 页面参数；展示元数据与业务身份由服务端目录和数据库皮肤 ID 提供。
 _MOTION_META_FIELDS = ("name", "author", "price", "style", "tags", "uploaded_at", "recommended")
 _MOTION_LINE_FEEDS = ("current", "pair", "words")
-# 皮肤风格分类（控制台「风格」筛选的选项来源，按直播赛道划分，顺序即下拉展示顺序）
-_MOTION_STYLES = ("国风", "情感", "怀旧", "DJ", "节日")
-# 自由标签（如「民族风」「蓝色」）：最多存 6 个、每个 1–4 字（卡片详情暂不展示）
-_MOTION_TAGS_MAX = 6
-_MOTION_TAG_LEN_MAX = 4
-# 展示元数据默认值与价格上限（个位 + 两位小数，0.00–9.99）
-_MOTION_AUTHOR_DEFAULT = "匿名"
-_MOTION_PRICE_MAX = 9.99
 _MOTION_CACHE = {}  # (id, mtime) -> spec dict 或 None（无效皮肤）
 _MOTION_LAST_KEY = {}  # id -> 最近一次缓存键，用于清掉过期键
-_MOTION_CATALOG_CACHE = {"path": None, "mtime": None, "effects": {}}  # 展示元数据表缓存
 _MOTION_EMPTY_WARNED = False
 
 # 动效 id 改名记录：旧 config.json 里保存的旧 id 迁移到新 id，避免改名前选中的动效失效。
 MOTION_EFFECT_RENAMES = {
-    "luminous-melody": "star-strings",
-    "cloud-brocade": "cloud-song",
-    "red-song": "splendid-chapter",
+    "luminous-melody": "11",
+    "cloud-brocade": "9",
+    "red-song": "13",
+    "cloud-song": "9",
+    "shiguang": "10",
+    "star-strings": "11",
+    "falling-rain": "12",
+    "splendid-chapter": "13",
+    "black-gold-dj": "14",
+    "huanmai": "15",
+    "christmas": "16",
+    "arcade": "17",
+    "sleepless-monologue": "18",
+    "plain-letter": "19",
+    "ink-bamboo": "20",
+    "plum-moon": "21",
+    "hk-cassette": "22",
+    "night-stage": "23",
+    "night-stage-coffee": "24",
+    "night-stage-blue": "25",
+    "haze-focus": "26",
+    "rotate-squares": "27",
 }
 
 
 def _positive_int(value):
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
-
-
-_UPLOAD_AT_RE = re.compile(
-    r"^(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$"
-)
-
-
-def _parse_upload_ts(value):
-    """解析 uploaded_at（YYYY.MM.DD HH:MM[:SS]，兼容 - / 分隔），返回 epoch 秒；缺省 0.0，非法 None。"""
-    if not value:
-        return 0.0
-    m = _UPLOAD_AT_RE.match(str(value).strip())
-    if not m:
-        return None
-    y, mo, d, hh, mm, ss = m.groups()
-    try:
-        return datetime(int(y), int(mo), int(d), int(hh), int(mm), int(ss or 0)).timestamp()
-    except ValueError:
-        return None
-
-
-def _parse_price(raw):
-    """解析价格：非负数字或数字字符串（可带 ￥/¥、千分位逗号），四舍五入到分；非法返回 None。"""
-    if isinstance(raw, bool) or raw is None:
-        return None
-    if isinstance(raw, str):
-        text = raw.replace("￥", "").replace("¥", "").replace(",", "").strip()
-        if not text:
-            return 0.0
-        try:
-            raw = float(text)
-        except ValueError:
-            return None
-    if not isinstance(raw, (int, float)):
-        return None
-    if raw != raw or raw in (float("inf"), float("-inf")) or raw < 0:
-        return None
-    return round(float(raw), 2)
-
-
-def _parse_effect_meta(data, label):
-    """校验并清洗控制台卡片展示元数据，返回 meta dict。
-
-    单个字段写错只回退该字段默认值并记 warning，不丢整条、不阻塞皮肤加载：
-    - name 可选，控制台卡片显示的动效名称；缺省/非法时返回 None（由皮肤 id 兜底）
-    - author 缺省/非法 -> 「匿名」
-    - price 只写数字（数字字符串也接受），0.00–9.99（个位 + 两位小数，保留两位小数）；
-      0 即免费，写超 9.99 钳到 9.99 并记日志，不会掉成 0.00 变免费
-    - style 只认 _MOTION_STYLES，留空或写错都不参与风格筛选
-    - tags 最多 6 个、每个 1–4 字；超字/空项丢弃（卡片详情不展示标签）
-    - uploaded_at 为 YYYY.MM.DD HH:MM，非法置空（详情显示 —、排序排后）
-    - recommended 布尔，缺省 False；不再使用 hot（无真实数据，热门排序=热门在前、同档位按发布时间最新）
-    """
-    if not isinstance(data, dict):
-        data = {}
-
-    def warn_field(field, reason):
-        if field in data:
-            logger.warning("展示元数据 %s 的 %s=%r 无效（%s），已按默认处理",
-                           label, field, data.get(field), reason)
-
-    name = data.get("name")
-    if name is None:
-        name = None  # 不写 name 时由皮肤 id 兜底
-    elif not isinstance(name, str) or not name.strip():
-        warn_field("name", "须为非空字符串")
-        name = None
-    else:
-        name = name.strip()
-
-    author = data.get("author", _MOTION_AUTHOR_DEFAULT)
-    if not isinstance(author, str) or not author.strip():
-        warn_field("author", "须为非空字符串")
-        author = _MOTION_AUTHOR_DEFAULT
-    author = author.strip()
-
-    price = _parse_price(data.get("price", 0.0))
-    if price is None:
-        warn_field("price", "须为非负数字，如 0、3.5 或 \"3.50\"")
-        price = 0.0
-    elif price > _MOTION_PRICE_MAX:
-        logger.warning("展示元数据 %s 的 price=%r 超出上限 %.2f，已按上限处理",
-                       label, data.get("price"), _MOTION_PRICE_MAX)
-        price = _MOTION_PRICE_MAX
-
-    style = data.get("style", "")
-    if not isinstance(style, str) or (style.strip() and style.strip() not in _MOTION_STYLES):
-        warn_field("style", f"须为空或 {_MOTION_STYLES} 之一")
-        style = ""
-    else:
-        style = style.strip()
-
-    raw_tags = data.get("tags", [])
-    if not isinstance(raw_tags, list):
-        warn_field("tags", "须为字符串数组")
-        raw_tags = []
-    clean_tags = []
-    for tag in raw_tags:
-        text = tag.strip() if isinstance(tag, str) else ""
-        if not (1 <= len(text) <= _MOTION_TAG_LEN_MAX):
-            logger.warning("展示元数据 %s 的标签 %r 不在 1–%d 字内，已忽略",
-                           label, tag, _MOTION_TAG_LEN_MAX)
-            continue
-        if len(clean_tags) >= _MOTION_TAGS_MAX:
-            logger.warning("展示元数据 %s 的标签超过 %d 个，多出的已忽略", label, _MOTION_TAGS_MAX)
-            break
-        clean_tags.append(text)
-
-    uploaded_at = data.get("uploaded_at", "")
-    upload_ts = _parse_upload_ts(uploaded_at) if isinstance(uploaded_at, str) else None
-    if upload_ts is None:
-        warn_field("uploaded_at", "格式须为 YYYY.MM.DD HH:MM")
-        uploaded_at = ""
-        upload_ts = 0.0
-    else:
-        uploaded_at = uploaded_at.strip()
-
-    recommended = data.get("recommended", False)
-    if not isinstance(recommended, bool):
-        warn_field("recommended", "须为 true 或 false")
-        recommended = False
-
-    return {
-        "name": name,
-        "author": author,
-        "price": float(price),
-        "style": style,
-        "tags": clean_tags,
-        "uploaded_at": uploaded_at,
-        "upload_ts": upload_ts,
-        "recommended": recommended,
-    }
 
 
 def _validate_effect(data, skin_id, path):
@@ -238,8 +128,6 @@ def _validate_effect(data, skin_id, path):
         logger.warning("跳过无效动效配置 %s：%s", path, reason)
         return None
 
-    if data.get("id") != skin_id:
-        return reject(f"id 与目录名不一致（{data.get('id')!r} != {skin_id!r}）")
     if not _positive_int(data.get("api")) or data["api"] != 1:
         return reject("api 必须为 1")
     size = data.get("size")
@@ -267,62 +155,22 @@ def _validate_effect(data, skin_id, path):
     if not isinstance(data.get("params"), dict):
         return reject("params 必须是对象")
 
-    # 展示元数据只来自 catalog.json；effect.json 里出现的展示字段一律忽略并提醒
+    # 皮肤身份只来自数据库与管理清单；包内遗留展示字段不影响加载。
     legacy = [key for key in _MOTION_META_FIELDS if key in data]
     if legacy:
-        logger.warning("展示元数据字段 %s 不再写在 effect.json（%s），已忽略；请维护在 catalog.json 的 effects.%s",
-                       "/".join(legacy), path, skin_id)
-    meta = _parse_effect_meta({}, path)
-
+        logger.warning("展示或业务身份字段 %s 不再写在 effect.json（%s），已忽略；请由后台皮肤记录维护",
+                       "/".join(legacy), path)
     return {
-        **meta,
-        "id": skin_id,
-        "name": skin_id,  # 展示名只来自 catalog.json，未登记时回退为皮肤 id
+        "id": int(skin_id),
+        "name": str(skin_id),
         "api": 1,
         "size": (int(size[0]), int(size[1])),
         "entry": norm,
         "lineFeed": data["lineFeed"],
         "splitPer": int(data["splitPer"]),
         "params": dict(data["params"]),
-        "page": f"motion/{skin_id}/{norm}",
+        "page": target,
     }
-
-
-def _load_motion_catalog():
-    """读取展示元数据集中表 catalog.json，按 (路径, mtime) 缓存，返回 {id: meta}。
-
-    文件缺失 / 解析失败 / 条目无效时记日志并忽略该条，由默认展示值兜底（名称回退皮肤 id），
-    不影响皮肤本身的加载。
-    """
-    path = os.path.join(MOTION_DIR, MOTION_CATALOG_NAME)
-    try:
-        mtime = os.stat(path).st_mtime_ns
-    except OSError:
-        _MOTION_CATALOG_CACHE.update(path=path, mtime=None, effects={})
-        return {}
-    if _MOTION_CATALOG_CACHE.get("path") == path and _MOTION_CATALOG_CACHE.get("mtime") == mtime:
-        return _MOTION_CATALOG_CACHE["effects"]
-    effects = {}
-    try:
-        with open(path, encoding="utf-8") as fh:
-            raw = json.load(fh)
-    except (OSError, ValueError, UnicodeError) as exc:
-        logger.warning("展示元数据表 %s 无法读取或解析（%s），回退到默认展示值", path, exc)
-    else:
-        entries = raw.get("effects") if isinstance(raw, dict) else None
-        if not isinstance(entries, dict):
-            logger.warning("展示元数据表 %s 缺少 effects 对象，回退到默认展示值", path)
-        else:
-            for skin_id, entry in entries.items():
-                if not isinstance(skin_id, str) or skin_id.startswith("_"):
-                    continue
-                if not isinstance(entry, dict):
-                    logger.warning("展示元数据表 %s 的条目 %s 不是 JSON 对象，已忽略", path, skin_id)
-                    continue
-                # 单字段写错只回退该字段默认值（_parse_effect_meta 内记日志），不丢整条
-                effects[skin_id] = _parse_effect_meta(entry, f"effects.{skin_id}")
-    _MOTION_CATALOG_CACHE.update(path=path, mtime=mtime, effects=effects)
-    return effects
 
 
 def _read_effect(path, skin_id, mtime):
@@ -346,21 +194,26 @@ def _read_effect(path, skin_id, mtime):
 
 
 def motion_specs():
-    """扫描全部皮肤目录，返回 {id: spec}（仅有效皮肤，按目录名稳定排序）。
-
-    展示元数据只来自 catalog.json：表中有该皮肤条目时整条覆盖，没有则用默认值
-    （名称回退皮肤 id）。
-    """
+    """Read installed database-ID skins from the client's immutable release index."""
     global _MOTION_EMPTY_WARNED
     specs = {}
-    catalog = _load_motion_catalog()
-    try:
-        names = sorted(os.listdir(MOTION_DIR))
-    except OSError as exc:
-        logger.warning("无法扫描动效目录 %s：%s", MOTION_DIR, exc)
-        names = []
-    for name in names:
-        path = os.path.join(MOTION_DIR, name, "effect.json")
+    installed = ipc.read_json(SKIN_INSTALLED_PATH, {})
+    records = installed.get("installs") if isinstance(installed, dict) else None
+    if not isinstance(records, dict):
+        records = {}
+    for raw_id in sorted(records, key=lambda value: int(value) if str(value).isdigit() else 0):
+        if not str(raw_id).isdigit() or int(raw_id) <= 0:
+            continue
+        skin_id = int(raw_id)
+        record = records.get(raw_id)
+        if not isinstance(record, dict):
+            continue
+        sha = str(record.get("sha256") or "")
+        if not re.fullmatch(r"[0-9a-f]{64}", sha):
+            logger.warning("跳过已安装皮肤 %s：摘要格式无效", skin_id)
+            continue
+        skin_dir = os.path.join(SKIN_RELEASES_DIR, str(skin_id), sha, "motion", str(skin_id))
+        path = os.path.join(skin_dir, "effect.json")
         if not os.path.isfile(path):
             continue
         try:
@@ -368,16 +221,13 @@ def motion_specs():
         except OSError as exc:
             logger.warning("跳过无效动效配置 %s：无法读取 mtime（%s）", path, exc)
             continue
-        spec = _read_effect(path, name, mtime)
+        spec = _read_effect(path, str(skin_id), mtime)
         if spec:
-            meta = catalog.get(name)
-            if meta:
-                # name 为 None 表示 catalog 没写名称，保留皮肤 id 兜底
-                spec = {**spec, **{k: v for k, v in meta.items() if v is not None}}
-            specs[name] = spec
+            spec["name"] = str(record.get("name") or skin_id)
+            specs[str(skin_id)] = spec
     if not specs and not _MOTION_EMPTY_WARNED:
         _MOTION_EMPTY_WARNED = True
-        logger.error("没有有效的动效皮肤配置（%s 下未找到合法 effect.json），动效模式安全降级", MOTION_DIR)
+        logger.error("没有已安装且有效的动效皮肤（%s），动效模式安全降级", SKIN_INSTALLED_PATH)
     elif specs:
         _MOTION_EMPTY_WARNED = False
     return specs
@@ -397,19 +247,23 @@ def _resolve_motion_spec(value):
 
 
 def motion_effects_list():
-    """控制台卡片列表（含筛选/排序用元数据），顺序与 motion_specs 一致。
-
-    price 为数值，免费与否由前端按 price <= 0 派生，配置中不使用「免费」标记。
-    orientation 由 effect.json 的 size 派生：宽大于高为 landscape，否则 portrait。
-    """
-    keys = ("id", "name", "author", "price", "style", "tags",
-            "uploaded_at", "upload_ts", "recommended")
+    """Installed-skin fallback list; online catalog metadata is supplied by the skin service."""
     items = []
-    for spec in motion_specs().values():
-        item = {k: spec[k] for k in keys}
+    for skin_id, spec in motion_specs().items():
         w, h = spec["size"]
-        item["orientation"] = "portrait" if h > w else "landscape"
-        items.append(item)
+        items.append({
+            "id": int(skin_id),
+            "skin_id": int(skin_id),
+            "name": spec.get("name") or skin_id,
+            "author": "",
+            "price": 0.0,
+            "style": "",
+            "tags": [],
+            "uploaded_at": "",
+            "upload_ts": 0.0,
+            "recommended": False,
+            "orientation": "portrait" if h > w else "landscape",
+        })
     return items
 
 
@@ -494,6 +348,7 @@ FIELD_RULES = {
     "motion_effect": ("motion_ids",),
     "local_lyric_dir": ("raw",),
     "skipped_version": ("raw",),
+    "analytics_enabled": ("bool",),
 }
 
 
@@ -519,7 +374,7 @@ def clamp(key, value):
         if kind == "enum":
             return value if value in rule[1] else None
         if kind == "motion_ids":
-            return value if value in motion_specs() else None
+            return str(value) if str(value) in motion_specs() else None
         if kind == "color":
             v = str(value or "")
             return v if _COLOR_RE.match(v) else None
@@ -574,7 +429,7 @@ def _apply_migrations(saved, cfg):
     if cfg.get("player") not in _player_ids:
         cfg["player"] = "kugou"
         migrated = True
-    renamed = MOTION_EFFECT_RENAMES.get(cfg.get("motion_effect"))
+    renamed = MOTION_EFFECT_RENAMES.get(str(cfg.get("motion_effect", "")))
     if renamed:
         cfg["motion_effect"] = renamed
         migrated = True

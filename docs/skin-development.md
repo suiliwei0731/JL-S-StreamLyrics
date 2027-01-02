@@ -2,6 +2,15 @@
 
 适用版本：`v1.1.6` 起，SDK 接口版本 `api: 1`。
 
+> **当前交付口径（优先于本文后续旧章节）**
+>
+> - 数据库数字 `skin_id` 是客户端唯一皮肤身份；不再维护 `star-strings`、`cloud-song` 等独立业务 ID。
+> - `effect.json` 已移除 `id`，只保留 `api`、`size`、`entry`、`lineFeed`、`splitPer`、`params`。
+> - 名称、作者、风格、上新/推荐、权限和资源摘要只由 WordPress 后台维护；`motion/catalog.json` 不再随客户端运行或作为展示来源。
+> - 普通皮肤维护源位于 `frontend/skins-src/<skin_id>/`，由 `studio wp jls import-skins` 打包入库，不再放入安装包。
+> - 客户端安装包只携带 ID 11“星弦漫天”和 ID 19“素色信笺”的精确兜底 ZIP。其他皮肤在用户点击应用时下载，已安装皮肤再次应用时按 SHA-256 拉取新版。
+> - 下文关于目录名等于 `effect.json.id`、`catalog.json` 和 `src/frontend/motion/<id>` 开发流程的内容属于旧架构记录；当前实施以上述口径及 `core/config.py`、`skins/installer.py` 为准。
+
 本文档是**新增 / 维护动效皮肤的唯一对外标准**，同时面向两类读者：
 
 - **AI 协作工具**：把「硬约束」与「验收门禁」两节当作必须遵守的规则，不要凭已有皮肤的实现推测契约。

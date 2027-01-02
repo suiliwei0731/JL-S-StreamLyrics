@@ -20,30 +20,14 @@ const MOCK_STATE = {
   other_color: '#9a9a9a', other_size: 30,
   align: 'left', triangle: true, tri_size: 26, line_gap: 14,
   lyric_mode: 'parallel', letter_rows: 1, letter_offset: 200,
-  layout_zone: 'basic', motion_effect: 'star-strings',
-  // 仅浏览器预览（无 pywebview）时使用的清单，与 motion/catalog.json 保持一致；
-  // 真实环境以 get_state().motion_effects 为准
+  layout_zone: 'basic', motion_effect: '11',
+  analytics_enabled: true,
+  // 仅浏览器直接预览时使用两套离线兜底；真实环境以 get_state().motion_effects 为准。
   motion_effects: [
-    { id: 'black-gold-dj', name: '黑金碟机', author: 'SLW_0731', price: 0.00, style: '怀旧', tags: ['复古', '金色'], uploaded_at: '2026.12.22 09:10', recommended: false, orientation: 'landscape' },
-    { id: 'christmas', name: '圣诞雪夜', author: 'SLW_0731', price: 0.00, style: '节日', tags: ['圣诞', '金色', '动感'], uploaded_at: '2026.12.24 15:00', recommended: true, orientation: 'landscape' },
-    { id: 'cloud-song', name: '云歌民谣', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['民族风', '蓝色'], uploaded_at: '2026.12.21 10:20', recommended: false, orientation: 'landscape' },
-    { id: 'falling-rain', name: '落雨听风', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['简约', '白色'], uploaded_at: '2026.12.22 11:30', recommended: false, orientation: 'landscape' },
-    { id: 'huanmai', name: '幻脉霓虹', author: 'SLW_0731', price: 0.00, style: 'DJ', tags: ['霓虹', '炫彩', '动感'], uploaded_at: '2026.12.23 17:20', recommended: true, orientation: 'landscape' },
-    { id: 'shiguang', name: '拾光流年', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['简约', '蓝色'], uploaded_at: '2026.12.22 12:40', recommended: false, orientation: 'landscape' },
-    { id: 'splendid-chapter', name: '华章锦绣', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['红歌', '红色'], uploaded_at: '2026.12.22 13:50', recommended: true, orientation: 'landscape' },
-    { id: 'star-strings', name: '星弦漫天', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['简约', '蓝色'], uploaded_at: '2026.12.22 14:00', recommended: false, orientation: 'landscape' },
-    { id: 'arcade', name: '复古电玩', author: 'SLW_0731', price: 0.00, style: '怀旧', tags: ['像素', '霓虹', '动感'], uploaded_at: '2026.12.26 17:30', recommended: true, orientation: 'landscape' },
-    { id: 'sleepless-monologue', name: '不眠独白', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['简约', '极简', '模糊'], uploaded_at: '2026.12.28 00:30', recommended: true, orientation: 'landscape' },
-    { id: 'plain-letter', name: '素色信笺', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['简约', '白色', '信笺'], uploaded_at: '2026.12.28 12:00', recommended: false, orientation: 'landscape' },
-    { id: 'hk-cassette', name: '港式怀旧', author: 'SLW_0731', price: 0.00, style: '怀旧', tags: ['港风', '复古', '暖色'], uploaded_at: '2026.12.25 21:10', recommended: true, orientation: 'landscape' },
-    { id: 'ink-bamboo', name: '茶烟墨韵', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['国风', '水墨', '竖排'], uploaded_at: '2026.12.28 19:15', recommended: false, orientation: 'portrait' },
-    { id: 'plum-moon', name: '暗香疏影', author: 'SLW_0731', price: 0.00, style: '国风', tags: ['国风', '水墨', '梅月'], uploaded_at: '2026.12.28 20:05', recommended: false, orientation: 'portrait' },
-    { id: 'night-stage', name: '夜幕光场·暗紫', author: 'SLW_0731', price: 0.00, style: 'DJ', tags: ['暗紫', '烟雾', '舞台'], uploaded_at: '2026.12.29 15:30', recommended: false, orientation: 'landscape' },
-    { id: 'night-stage-coffee', name: '夜幕光场·暖咖', author: 'SLW_0731', price: 0.00, style: 'DJ', tags: ['暖咖', '烟雾', '舞台'], uploaded_at: '2026.12.29 16:20', recommended: false, orientation: 'landscape' },
-    { id: 'night-stage-blue', name: '夜幕光场·深蓝', author: 'SLW_0731', price: 0.00, style: 'DJ', tags: ['深蓝', '烟雾', '舞台'], uploaded_at: '2026.12.29 16:50', recommended: false, orientation: 'landscape' },
-    { id: 'haze-focus', name: '雾光显影', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['雾光', '显影', '灰调'], uploaded_at: '2026.12.29 17:20', recommended: false, orientation: 'landscape' },
-    { id: 'rotate-squares', name: '极光回旋', author: 'SLW_0731', price: 0.00, style: '情感', tags: ['极光', '旋转', '星夜'], uploaded_at: '2026.12.30 10:30', recommended: false, orientation: 'landscape' },
+    { id: '11', skin_id: 11, name: '星弦漫天', author: 'SLW_0731', access_type: 'free', price: 0.00, style: '情感', uploaded_at: '2026.12.22 14:00', recommended: false, is_new: false, orientation: 'landscape', skin_state: 'installed', can_use: true, can_download: true, preview_url: 'bundled-skins/11.png' },
+    { id: '19', skin_id: 19, name: '素色信笺', author: 'SLW_0731', access_type: 'free', price: 0.00, style: '情感', uploaded_at: '2026.12.28 12:00', recommended: false, is_new: false, orientation: 'landscape', skin_state: 'installed', can_use: true, can_download: true, preview_url: 'bundled-skins/19.png' },
   ],
+  member: { status: 'unactivated', effective: false, license_number: '', level_name: '', expires_at: '', used_devices: 0, max_devices: 0, offline_until: '', message: '', busy: '', online: true },
   prev_rows: 1, next_rows: 2, scroll_speed: 0.45, offset_ms: 0,
   bg_color: '#00ff00', bg_mode: 'green', max_chars: 22,
   click_through: false, karaoke: false, karaoke_color: '#ff4d4d',
@@ -76,7 +60,32 @@ const MOCK_LYRIC_DIR = JSON.stringify({
 function call(name, ...args) {
   const api = window.pywebview && window.pywebview.api;
   if (api && typeof api[name] === 'function') return api[name](...args);
-  if (name === 'get_state') return Promise.resolve(JSON.stringify(MOCK_STATE));
+  if (window.JLSPreview) {
+    if (name === 'get_state') return window.JLSPreview.state(S);
+    const result = window.JLSPreview.call(name, ...args);
+    if (result) return result;
+  }
+  if (name === 'get_state') {
+    const mock = JSON.parse(JSON.stringify(MOCK_STATE));
+    const params = new URLSearchParams(window.location.search || '');
+    if (params.get('license_demo') === 'active') {
+      mock.member = {
+        status: 'active', effective: true, license_number: '7K3M9Q2D8W6P',
+        level_name: '普通会员', expires_at: '2026-08-01 15:59:59',
+        used_devices: 1, max_devices: 3, offline_until: '2026-07-29 15:59:59',
+        message: '', busy: '', online: true, has_credentials: true, secure_storage: true,
+      };
+    }
+    if (params.get('locked_demo') === '1') {
+      mock.motion_effects.push({
+        id: '99', skin_id: 99, name: '会员专属示例', author: 'demo', access_type: 'level',
+        price: 1, style: '情感', uploaded_at: '2026.12.30 12:00', recommended: false,
+        is_new: false, orientation: 'landscape', skin_state: 'locked', can_use: false,
+        can_download: false, preview_url: 'bundled-skins/11.png',
+      });
+    }
+    return Promise.resolve(JSON.stringify(mock));
+  }
   if (LYRIC_API_NAMES.includes(name)) return Promise.resolve(MOCK_LYRIC_DIR);
   if (name === 'get_fonts') {
     return Promise.resolve(JSON.stringify([
@@ -88,10 +97,23 @@ function call(name, ...args) {
     return Promise.resolve(JSON.stringify(
       { has_update: false, current: '', latest: '', url: '' }));
   }
+  if (name === 'activate_code') {
+    return Promise.resolve(JSON.stringify({
+      started: false,
+      message: '未连接桌面客户端，激活码未提交。请在 Windows 客户端中激活。',
+    }));
+  }
+  if (name === 'refresh_license') return Promise.resolve(JSON.stringify({started: true}));
+  if (name === 'remove_local_license') return Promise.resolve('ok');
   return Promise.resolve('ok');
 }
 
 let S = Object.assign({}, MOCK_STATE);
+let licenseView = null;
+let pendingSkinAfterLicense = null;
+let awaitingLicenseResult = false;
+let licenseActivationStartedAt = 0;
+let resumeAttempts = 0;
 let maxCharsTimer = null;
 let maxCharsLocalUntil = 0;
 
@@ -266,8 +288,7 @@ function applyLayoutFreeze(key) {
 }
 
 /* ---------- 布局模式：基础 / 动效 ---------- */
-// 皮肤清单来自 get_state().motion_effects（由 effect.json 扫描生成，展示元数据以 motion/catalog.json 为准），此处不维护第二份。
-// 卡片截图属于 UI 资源，仍按 img/effects/<id>.png 对应。
+// 定制皮肤需要当前授权快照与服务端目录同时允许，普通会员皮肤仍可展示锁定卡片。
 let motionCardsKey = null;
 const fxFilter = { orientation: 'all', sort: 'hot-desc', style: 'all' };
 // 动效卡片分页：每页 3×3 张，不用滚动加载；首页 / 尾页可一键跳转
@@ -279,15 +300,23 @@ let fxSoonCard = null;
 
 function motionEffects(state) {
   const s = state || S;
-  return Array.isArray(s.motion_effects) ? s.motion_effects : [];
+  if (!Array.isArray(s.motion_effects)) return [];
+  const member = s.member || {};
+  const allowed = new Set(member.effective && Array.isArray(member.allowed_skin_ids)
+    ? member.allowed_skin_ids.map(Number) : []);
+  return s.motion_effects.filter(item => item && (
+    item.access_type === 'free' || item.access_type === 'level' ||
+    (item.access_type === 'license' && item.can_use === true && allowed.has(Number(item.skin_id)))
+  ));
 }
 
 function motionChoice(state) {
   const list = motionEffects(state);
   const s = state || S;
-  return list.some(e => e && e.id === s.motion_effect)
-    ? s.motion_effect
-    : (list.length && list[0].id ? list[0].id : '');
+  const selected = String(s.motion_effect || '');
+  return list.some(e => e && String(e.id) === selected)
+    ? selected
+    : (list.length && list[0].id ? String(list[0].id) : '');
 }
 
 // 价格只存数字（0.00 即免费），「免费 / 收费」一律由价格派生。
@@ -317,6 +346,7 @@ function effectUploadTs(e) {
 // 新角标：发布时间距今 3 天内显示（优先于 Hot），超过 3 天不再显示
 const EFFECT_NEW_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 function effectIsNew(e) {
+  if (e && typeof e.is_new === 'boolean') return e.is_new;
   const ts = effectUploadTs(e);
   if (!ts) return false;
   // upload_ts 来自后端是 epoch 秒，正则兜底得到的是毫秒
@@ -391,15 +421,19 @@ function renderFxPage() {
   box.querySelectorAll('button.fx-card').forEach(el => el.remove());
   items.forEach(e => {
     const btn = document.createElement('button');
-    btn.className = 'fx-card';
+    const skinState = e.skin_state || 'installed';
+    const busy = ['checking', 'downloading', 'verifying', 'applying'].includes(skinState);
+    const locked = !e.can_use || skinState === 'locked' || !e.can_download;
+    btn.className = 'fx-card' + (locked ? ' is-locked' : '') + (busy ? ' is-busy' : '');
     btn.type = 'button';
-    btn.dataset.fx = e.id;
+    btn.dataset.fx = String(e.id);
+    btn.disabled = busy;
     btn.setAttribute('aria-pressed', 'false');
     const wrap = document.createElement('span');
     wrap.className = 'fx-shot-wrap';
     const img = document.createElement('img');
     img.className = 'fx-shot';
-    img.src = 'img/effects/' + e.id + '.png';
+    img.src = e.preview_url || '';
     img.alt = '';
     img.width = 176;
     img.height = 88;
@@ -429,30 +463,41 @@ function renderFxPage() {
     btn.appendChild(info);
     // 右下角价签贴纸：免费由价格派生，免费只写「免费」、收费只写价格，二者不同时出现
     const price = document.createElement('span');
-    const free = effectFree(e);
+    const access = e.access_type || 'free';
+    const free = access === 'free';
     price.className = 'fx-sticker fx-sticker--price' + (free ? ' is-free' : ' is-paid');
     const priceText = document.createElement('span');
     priceText.className = 'fx-sticker-text' + (free ? '' : ' fx-price');
     if (free) {
       priceText.textContent = '免费';
     } else {
-      // 收费：￥ 在前且字号为数字的一半
-      const sym = document.createElement('span');
-      sym.className = 'fx-price-sym';
-      sym.textContent = '￥';
-      const num = document.createElement('span');
-      num.className = 'fx-price-num';
-      num.textContent = effectPrice(e).toFixed(2);
-      priceText.appendChild(sym);
-      priceText.appendChild(num);
+      priceText.textContent = access === 'license' ? '定制' : '会员';
     }
     price.appendChild(priceText);
     btn.appendChild(price);
     const name = document.createElement('span');
     name.className = 'fx-name';
-    name.textContent = e.name || e.id;
+    name.textContent = window.JLSPreview ? '#' + e.id + ' ' + (e.name || '') : (e.name || e.id);
     btn.appendChild(wrap);
     btn.appendChild(name);
+    const stateText = {
+      locked: access === 'license' ? '仅指定激活码可用' : '需要对应会员等级',
+      checking: '正在检查最新版…',
+      downloading: '正在下载最新版…',
+      verifying: '正在校验安装…',
+      applying: '正在应用…',
+      error: e.job_message || '处理失败，点击重试',
+      update_available: '有更新，应用时下载',
+      not_installed: '应用时下载',
+      installed: '',
+    }[skinState] || '';
+    const stateEl = document.createElement('span');
+    stateEl.className = 'fx-state'
+      + (skinState === 'error' ? ' is-error' : '')
+      + (busy ? ' is-progress' : '')
+      + (skinState === 'update_available' ? ' is-update' : '');
+    stateEl.textContent = stateText;
+    btn.appendChild(stateEl);
     // 悬浮详情蒙版：磨砂玻璃上显示名称 / 作者 / 发布时间 / 售价
     const detail = document.createElement('span');
     detail.className = 'fx-detail';
@@ -470,10 +515,10 @@ function renderFxPage() {
       row.appendChild(v);
       detail.appendChild(row);
     };
-    addDetailRow('动效名称', e.name || e.id);
+    addDetailRow('动效名称', name.textContent);
     addDetailRow('作者', effectAuthor(e));
     addDetailRow('发布时间', effectDateText(e));
-    addDetailRow('售价', effectPrice(e).toFixed(2) + '元');
+    addDetailRow('使用权限', access === 'license' ? '指定激活码' : (access === 'level' ? '会员等级' : '免费'));
     btn.appendChild(detail);
     box.appendChild(btn);
   });
@@ -998,6 +1043,10 @@ function syncUI(s) {
   setPressed('dirSeg', 'dir', s.vertical ? 'v' : 'h');
   setSwitch('ktvSwitch', s.karaoke);
   setSwitch('ktvRevealSwitch', s.karaoke_reveal);
+  if (licenseView) {
+    licenseView.setState({ member: s.member || {} });
+    handleLicenseState(s);
+  }
 
   syncOffset(s.offset_ms);
 }
@@ -1037,6 +1086,104 @@ function bindSwitch(id, apply) {
     const on = el.getAttribute('aria-checked') !== 'true';
     el.setAttribute('aria-checked', String(on));
     apply(on);
+  });
+}
+
+bindSwitch('analyticsSwitch', on => {
+  S.analytics_enabled = on;
+  call('set_analytics_enabled', on);
+});
+
+async function activateLicenseFromView(code) {
+  try {
+    const raw = await call('activate_code', code);
+    const result = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!result || !result.started) {
+      licenseView.setError(result && result.message ? result.message : '暂时无法提交激活请求。');
+      return false;
+    }
+    awaitingLicenseResult = true;
+    licenseActivationStartedAt = Date.now();
+    setTimeout(refresh, 150);
+    setTimeout(refresh, 600);
+    setTimeout(refresh, 1300);
+    return true;
+  } catch (e) {
+    licenseView.setError('无法提交激活码，请检查网络后重试。');
+    return false;
+  }
+}
+
+function resumePendingSkin(s) {
+  if (pendingSkinAfterLicense === null) return;
+  const targetId = String(pendingSkinAfterLicense);
+  const effect = motionEffects(s).find(item => String(item.id) === targetId);
+  if (effect && effect.can_use) {
+    const skinId = targetId;
+    pendingSkinAfterLicense = null;
+    resumeAttempts = 0;
+    licenseView.closeDialog();
+    call('set_motion_effect', skinId);
+    setTimeout(refresh, 250);
+    setTimeout(refresh, 800);
+    return;
+  }
+  resumeAttempts += 1;
+  if (resumeAttempts >= 8) {
+    const skinName = effect && effect.name ? effect.name : '这套皮肤';
+    pendingSkinAfterLicense = null;
+    resumeAttempts = 0;
+    licenseView.setError('新许可证不包含“' + skinName + '”，目标皮肤未应用。');
+    return;
+  }
+  setTimeout(refresh, 300);
+}
+
+function handleLicenseState(s) {
+  if (!awaitingLicenseResult || Date.now() - licenseActivationStartedAt < 200) return;
+  const member = s.member || {};
+  if (member.busy === 'activate') return;
+  awaitingLicenseResult = false;
+  if (!member.effective) {
+    licenseView.setError(member.message || '许可证激活失败，请检查激活码后重试。');
+    return;
+  }
+  if (pendingSkinAfterLicense !== null) resumePendingSkin(s);
+}
+
+function cancelLicenseView(mode) {
+  if (mode === 'dialog') {
+    pendingSkinAfterLicense = null;
+    awaitingLicenseResult = false;
+    licenseView.closeDialog();
+    return;
+  }
+  // 关于页内的许可证区块保持原位；组件已在点击取消时清空输入。
+}
+
+async function removeLocalLicense() {
+  const confirmed = window.confirm(
+    '移除本机许可证？\n\n这只清除这台电脑上的凭据，不会释放服务器的设备名额。如需释放名额，请联系管理员解绑。'
+  );
+  if (!confirmed) return;
+  await call('remove_local_license');
+  setTimeout(refresh, 100);
+}
+
+if (window.JLLicenseView) {
+  licenseView = new window.JLLicenseView({
+    pageHost: document.querySelector('[data-license-page-host]'),
+    dialog: $('licenseModal'),
+    dialogHost: document.querySelector('[data-license-dialog-host]'),
+    copyText,
+    onActivate: activateLicenseFromView,
+    onCancel: cancelLicenseView,
+    onRemove: removeLocalLicense,
+    onRefresh: async () => {
+      try { await call('refresh_license'); } catch (e) {}
+      setTimeout(refresh, 250);
+      setTimeout(refresh, 1100);
+    },
   });
 }
 
@@ -1106,18 +1253,26 @@ initPicker('layoutPicker', (key) => {
   call('set_layout_mode', key);
 });
 
+let lastCatalogRequest = -Infinity;
+function refreshCatalogOnEntry() {
+  if (performance.now() - lastCatalogRequest < 3000) return;
+  lastCatalogRequest = performance.now();
+  call('refresh_skins').catch(() => {});
+}
+
 bindSeg('zoneSeg', 'zone', v => {
   const zone = v === 'motion' ? 'motion' : 'basic';
   S.layout_zone = zone;
   applyZone(zone);
   call('set_layout_zone', zone);
   if (zone === 'motion') {
+    refreshCatalogOnEntry();
     // 新装没有动效记录，落到清单第一位并回写，保证浮窗拿到的动效是明确的
     const fx = motionChoice();
     if (fx) {
       S.motion_effect = fx;
       setPressed('fxList', 'fx', fx);
-      call('set_motion_effect', fx);
+      if (!window.JLSPreview) call('set_motion_effect', fx);
     }
   }
 });
@@ -1143,8 +1298,12 @@ $('fxList').addEventListener('click', (e) => {
   const card = e.target.closest('.fx-card');
   if (!card || card.disabled || !card.dataset.fx) return;
   const fx = card.dataset.fx;
-  S.motion_effect = fx;
-  setPressed('fxList', 'fx', fx);
+  const effect = motionEffects(S).find(item => String(item.id) === String(fx));
+  if (effect && !effect.can_use) {
+    pendingSkinAfterLicense = String(fx);
+    if (licenseView) licenseView.openForSkin(effect.name || fx);
+    return;
+  }
   call('set_motion_effect', fx);
 });
 
@@ -1214,6 +1373,12 @@ $('nav').addEventListener('click', (e) => {
   const item = e.target.closest('.nav-item');
   if (!item) return;
   const key = item.dataset.page;
+  if (key === 'layout') refreshCatalogOnEntry();
+  if (key === 'about') {
+    if (licenseView) licenseView.openPage();
+  } else if (licenseView) {
+    licenseView.leavePage();
+  }
   document.querySelectorAll('.nav-item').forEach(n => {
     const on = n === item;
     n.classList.toggle('on', on);
@@ -1298,19 +1463,17 @@ function scheduleHide() {
   contactHideTimer = setTimeout(hideContactPop, 160);
 }
 
-async function copyContact() {
-  const c = CONTACTS[contactKey];
-  if (!c) return;
+async function copyText(value) {
   let ok = false;
   try {
     if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(c.value);
+      await navigator.clipboard.writeText(value);
       ok = true;
     }
   } catch (e) {}
   if (!ok) {
     const ta = document.createElement('textarea');
-    ta.value = c.value;
+    ta.value = value;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
@@ -1318,7 +1481,13 @@ async function copyContact() {
     try { ok = document.execCommand('copy'); } catch (e) {}
     ta.remove();
   }
-  if (ok) {
+  return ok;
+}
+
+async function copyContact() {
+  const c = CONTACTS[contactKey];
+  if (!c) return;
+  if (await copyText(c.value)) {
     $('qcCopy').classList.add('copied');
     $('qcTip').hidden = false;
     setTimeout(() => {
@@ -1709,12 +1878,17 @@ let pollTimer = null;
 let realStarted = false;
 
 async function refresh() {
-  if (!apiAvailable() || busy) return;
+  if ((!apiAvailable() && !window.JLSPreview) || busy) return;
   busy = true;
   try {
     const raw = await call('get_state');
     syncUI(JSON.parse(raw));
   } catch (e) {
+    if (window.JLSPreview && licenseView) {
+      awaitingLicenseResult = false;
+      licenseView.setState({ member: { ...S.member, busy: '' } });
+      licenseView.setError('本地联调服务连接失败，请重启服务并刷新页面。');
+    }
   } finally {
     busy = false;
   }
@@ -1745,8 +1919,13 @@ async function boot() {
   if (apiAvailable()) {
     onApiReady();
   } else {
+    if (window.JLSPreview) {
+      await refresh();
+      pollTimer = setInterval(refresh, 300);
+      return;
+    }
     // 浏览器预览：先用内置状态渲染，等 pywebviewready 再接管
-    syncUI(MOCK_STATE);
+    syncUI(JSON.parse(await call('get_state')));
   }
 }
 

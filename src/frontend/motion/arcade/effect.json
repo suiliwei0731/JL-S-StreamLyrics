@@ -1,9 +1,0 @@
-{
-  "id": "arcade",
-  "api": 1,
-  "size": [880, 618],
-  "entry": "index.html",
-  "lineFeed": "current",
-  "splitPer": 9,
-  "params": {}
-}

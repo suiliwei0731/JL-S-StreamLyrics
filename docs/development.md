@@ -70,8 +70,12 @@ node --check src\frontend\js\overlay.js
 
 ## 6. 新增动效皮肤
 
-新增或维护 `src/frontend/motion/<皮肤>/` 下的动效皮肤，遵循
-[皮肤开发标准](skin-development.md)：`effect.json` 是页面配置来源，展示元数据集中在
-`src/frontend/motion/catalog.json`（当前阶段卡片显示以集中表为准）；`skin.js` 通过
-`window.JL_SKIN` 接入唯一 SDK，控制台清单与打包产物由既有机制自动纳入，无需改 Python 或控制台前端。
+皮肤维护源位于 `frontend/skins-src/<数据库 skin_id>/`，遵循 [皮肤开发标准](skin-development.md)。`effect.json` 只保留 SDK 页面参数，不再写 `id`；名称、作者、风格、标记和权限全部在 WordPress 后台维护。开发后用 `studio wp jls import-skins` 打包入库；普通皮肤不进入安装包，只有后台 `export-fallbacks` 导出的两套兜底 ZIP 随客户端发布。`skin.js` 仍通过 `window.JL_SKIN` 接入唯一 SDK。
 接口字段与验证工具的权威说明见 `src/frontend/motion/README.md`。
+
+## macOS 浏览器联调
+
+在 `frontend/` 执行 `python3 dev/browser.py`，打开 [本机控制台](http://127.0.0.1:8877/)。直接打开 HTML 仍为离线预览。服务仅监听本机，按 Ctrl+C 停止。启动时检查终端打印的服务地址，默认连接生产环境，也支持通过 `JLS_API_BASE_URL` 指定 HTTPS 测试接口根地址。
+
+- 在“关于”页使用测试码。确认后会真实激活，可能开始计时并占用设备名额。点击“刷新状态”同步会员权益，在“版式与动效”中查看商城和皮肤权限。播放器与歌词为模拟数据，安装皮肤、捕获和更新需在 Windows 测试。
+- 联调设备标识和商城缓存在 `DATA_DIR/browser-preview/`，与桌面客户端隔离。该服务的所有本机标签页共享授权状态。令牌及激活码仅在服务内存中保存，停止后需重新输入。移除本地凭据或停止服务均不会释放绑定，释放名额需在后台解绑。

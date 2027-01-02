@@ -1,0 +1,43 @@
+{
+    "schema_version": 1,
+    "skins": [
+        {
+            "skin_id": 11,
+            "name": "星弦漫天",
+            "author": "SLW_0731",
+            "description": "",
+            "access_type": "free",
+            "style": "情感",
+            "is_new": false,
+            "is_hot": false,
+            "created_at": "2026-12-22 06:00:00",
+            "size": [
+                672,
+                378
+            ],
+            "sha256": "d03ca86674cc1387d522c476a255ebed73a8801965bd8a80256851496b6f9b7e",
+            "package_size": 25208,
+            "file": "11.zip",
+            "preview": "11.png"
+        },
+        {
+            "skin_id": 19,
+            "name": "素色信笺",
+            "author": "SLW_0731",
+            "description": "",
+            "access_type": "free",
+            "style": "情感",
+            "is_new": false,
+            "is_hot": false,
+            "created_at": "2026-12-28 04:00:00",
+            "size": [
+                1200,
+                200
+            ],
+            "sha256": "863822ecb62df33e3cfaa0a1cc708f99f0421908ee95c70004d46a1ad5cf2549",
+            "package_size": 4608,
+            "file": "19.zip",
+            "preview": "19.png"
+        }
+    ]
+}

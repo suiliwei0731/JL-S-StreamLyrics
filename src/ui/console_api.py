@@ -16,10 +16,15 @@ from app_paths import (
     BUNDLE_DIR,
     CMD_PATH,
     CONFIG_PATH,
+    CREDENTIAL_PATH,
     DATA_DIR,
+    ENTITLEMENT_PATH,
+    EVENTS_PATH,
+    INSTALL_IDENTITY_PATH,
     IS_FROZEN,
     LYRIC_DIR,
     OVERLAY_LOG,
+    PENDING_CREDENTIAL_PATH,
     STATE_PATH,
     WORKER_LOG,
 )
@@ -27,7 +32,12 @@ from players import PLAYERS
 
 from core import config, ipc
 from core.config import DEFAULTS
+from core.service_api import ServiceApi
+from licensing.device import DeviceIdentity
+from licensing.events import EventQueue
+from licensing.service import LicenseService
 from lyrics import custom_dir
+from skins.service import SkinService
 from ui import screen_pick
 from ui.window import drag_window_loop, list_installed_fonts, window_handle
 from _version import VERSION
@@ -45,7 +55,7 @@ LAYOUT_MODES = {
 }
 
 
-# 版本清单放在腾讯云 COS（公有读），格式：
+# 备用版本清单放在腾讯云 COS（公有读），格式：
 # {"version": "1.1.2", "url": "<安装包下载地址>", "size": <字节数>, "notes": "<更新说明>"}
 UPDATE_SOURCES = (
     "https://jl-s-1432296263.cos.ap-guangzhou.myqcloud.com/version.json",
@@ -83,7 +93,6 @@ class Api:
         self.lock = threading.Lock()
         self.cfg = dict(DEFAULTS)
         self._migrated = False
-        self._load_config()
         self._console_window = None
         self._overlay_window = None
         self._overlay_proc = None
@@ -98,11 +107,35 @@ class Api:
         self._update = {"state": "idle", "percent": 0, "error": ""}
         self._update_lock = threading.Lock()
         # 皮肤卡片清单的短 TTL 缓存（get_state 每 300ms 轮询一次）
-        self._effects_at = 0.0
-        self._effects_cache = []
+        self._service_api = ServiceApi()
+        self._device = DeviceIdentity(INSTALL_IDENTITY_PATH)
+        self._license = LicenseService(
+            self._service_api, self._device,
+            credential_path=CREDENTIAL_PATH, pending_path=PENDING_CREDENTIAL_PATH,
+            entitlement_path=ENTITLEMENT_PATH, app_version=VERSION,
+            on_change=self._on_license_change,
+            analytics_enabled=lambda: bool(self.cfg.get("analytics_enabled", True)),
+            start_thread=False,
+        )
+        self._events = EventQueue(
+            EVENTS_PATH, self._device, VERSION,
+            enabled=lambda: bool(self.cfg.get("analytics_enabled", True)),
+            api=self._service_api, auth_provider=self._license.auth,
+        )
+        self._license.set_event_queue(self._events)
+        self._skins = SkinService(
+            self._service_api, self._license, app_version=VERSION,
+            on_apply=self._apply_skin_config, event_queue=self._events,
+            get_current=lambda: self.cfg.get("motion_effect", 0), start_thread=False,
+        )
+        self._load_config()
+        self._license.start()
+        self._skins.start()
+        self._events.record("app_started")
         self._spawn_worker()
         threading.Thread(target=self._watchdog, daemon=True).start()
         atexit.register(self._kill_worker)
+        atexit.register(self._close_services)
         if self._migrated or not os.path.exists(CONFIG_PATH):
             self._save_config()
 
@@ -152,17 +185,49 @@ class Api:
             self._overlay_proc is not None and self._overlay_proc.poll() is None
         )
         out["version"] = VERSION
-        # 控制台卡片清单来自同一份 effect.json 扫描结果，不再由前端硬编码
-        out["motion_effects"] = self._motion_effects()
+        self._skins.reconcile_access()
+        out["motion_effects"] = self._skins.effects()
+        out["member"] = self._license.state()
+        out["skin_service"] = self._skins.service_state()
         return json.dumps(out, ensure_ascii=False)
 
     def _motion_effects(self):
-        """皮肤卡片清单按 2s 缓存：避免 get_state 轮询时反复全量扫描皮肤目录。"""
-        now = time.monotonic()
-        if not self._effects_at or now - self._effects_at > 2.0:
-            self._effects_cache = config.motion_effects_list()
-            self._effects_at = now
-        return self._effects_cache
+        return self._skins.effects()
+
+    def _on_license_change(self, _reason):
+        self._skins.refresh_catalog_async()
+        self._skins.reconcile_access()
+
+    def _apply_skin_config(self, skin_id):
+        value = config.clamp("motion_effect", str(skin_id))
+        if value is not None:
+            self._set("motion_effect", value)
+
+    def _close_services(self):
+        try:
+            self._skins.close()
+            self._license.close()
+        except Exception:
+            pass
+
+    def activate_code(self, code):
+        started = self._license.activate(code)
+        return json.dumps({"started": started, "message": self._license.state().get("message", "")}, ensure_ascii=False)
+
+    def refresh_license(self):
+        started = self._license.refresh()
+        return json.dumps({"started": started}, ensure_ascii=False)
+
+    def remove_local_license(self):
+        self._license.remove_local()
+        return "ok"
+
+    def refresh_skins(self):
+        self._skins.refresh_catalog_async()
+        return "ok"
+
+    def set_analytics_enabled(self, enabled):
+        return self._set_clamped("analytics_enabled", enabled)
 
     def begin_drag(self):
         """开始拖动控制台窗口：由 Python 侧跟随鼠标，避免 pywebview JS 拖拽传错坐标。"""
@@ -305,8 +370,9 @@ class Api:
         return self._set_clamped("layout_zone", zone)
 
     def set_motion_effect(self, eid):
-        """记录动效模式选中的动效 id。"""
-        return self._set_clamped("motion_effect", eid)
+        """Request download/update when needed; switch only after validation succeeds."""
+        self._skins.request_apply(eid)
+        return "ok"
 
     def set_karaoke_color(self, v):
         return self._set_clamped("karaoke_color", v)
@@ -413,12 +479,17 @@ class Api:
         全部源都失败时返回 error，由控制台提示「检查失败」——不能当成已是最新，
         否则断网会被误报成「当前为最新版本」。
         """
-        for url in UPDATE_SOURCES:
+        for url in ("/app/latest", *UPDATE_SOURCES):
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": "JL-S-StreamLyrics"})
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                latest = str(data.get("version", "")).strip()
+                if url == "/app/latest":
+                    data = self._service_api.request_json("GET", url)
+                    if not str(data.get("url") or "").startswith("https://"):
+                        continue
+                else:
+                    req = urllib.request.Request(url, headers={"User-Agent": "JL-S-StreamLyrics"})
+                    with urllib.request.urlopen(req, timeout=8) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                latest = str(data.get("version") or "").strip()
             except Exception:
                 logger.info("check_update 版本清单不可用：%s", url, exc_info=True)
                 continue
@@ -489,7 +560,9 @@ class Api:
         part = None
         try:
             os.makedirs(UPDATE_DIR, exist_ok=True)
-            name = os.path.basename(url.split("?")[0]) or "JL-S-PLT-Setup.exe"
+            name = os.path.basename(url.split("?")[0])
+            if not name.lower().endswith(".exe"):
+                name = "JL-S-PLT-Setup.exe"
             installer = os.path.join(UPDATE_DIR, name)
             part = installer + ".part"
             req = urllib.request.Request(url, headers={"User-Agent": "JL-S-StreamLyrics"})

@@ -150,7 +150,8 @@ class OverlayApi:
             if size:
                 self._last_w, self._last_h = size
                 self._apply_overlay_size()
-            url = Path(os.path.join(FRONTEND_DIR, *page.split("/"))).as_uri()
+            page_path = Path(page) if os.path.isabs(page) else Path(FRONTEND_DIR, *page.split("/"))
+            url = page_path.as_uri()
             wv.CoreWebView2.Navigate(url)
         except Exception:
             logger.exception("切换浮窗页面失败：%s", page)
